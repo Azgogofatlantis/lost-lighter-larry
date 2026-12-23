@@ -11,9 +11,7 @@ class SoundEngine {
   unlock() {
     if (!this.ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) {
-        this.ctx = new AC();
-      }
+      if (AC) this.ctx = new AC();
     }
     if (this.ctx && this.ctx.state === "suspended") {
       this.ctx.resume().catch(() => {});
@@ -22,17 +20,12 @@ class SoundEngine {
 
   setMuted(val) {
     this.muted = Boolean(val);
-    try {
-      localStorage.setItem("lll_muted", this.muted ? "1" : "0");
-    } catch (_) {}
+    try { localStorage.setItem("lll_muted", this.muted ? "1" : "0"); } catch (_) {}
   }
 
   toggleMute() {
     this.setMuted(!this.muted);
-    if (!this.muted) {
-      this.unlock();
-      this.lidFlip();
-    }
+    if (!this.muted) { this.unlock(); this.lidFlip(); }
     return this.muted;
   }
 
@@ -49,9 +42,7 @@ class SoundEngine {
     const gain = this.ctx.createGain();
     osc.type = type;
     osc.frequency.setValueAtTime(freq, t);
-    if (endFreq !== freq) {
-      osc.frequency.exponentialRampToValueAtTime(Math.max(24, endFreq), t + dur);
-    }
+    if (endFreq !== freq) osc.frequency.exponentialRampToValueAtTime(Math.max(24, endFreq), t + dur);
     gain.gain.setValueAtTime(0.0001, t);
     gain.gain.linearRampToValueAtTime(gainVal, t + 0.012);
     gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
@@ -101,7 +92,7 @@ class SoundEngine {
 
   lighterFound(count = 1) {
     this._noise(0.055, 3600, 0.12, 0, 2.2);
-    const base = 523.25 * (1 + (count - 1) * 0.12);
+    const base = 523.25 * (1 + ((count - 1) % 3) * 0.12);
     this._tone(base, base * 1.02, 0.18, "triangle", 0.16, 0.04);
     this._tone(base * 1.25, base * 1.26, 0.22, "sine", 0.15, 0.11);
     this._tone(base * 1.5, base * 1.52, 0.3, "sine", 0.14, 0.18);
@@ -132,6 +123,13 @@ class SoundEngine {
   fogFan() {
     this._noise(0.22, 1100, 0.11, 0, 0.7);
     this._tone(360, 620, 0.16, "sine", 0.08, 0.04);
+  }
+
+  roomClear() {
+    const notes = [587.33, 739.99, 880, 1174.66];
+    notes.forEach((n, idx) => {
+      this._tone(n, n * 1.01, 0.24, "triangle", 0.15, idx * 0.07);
+    });
   }
 
   victoryFanfare() {

@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Lost Lighter Larry" />
-  <meta name="description" content="Daily hidden-object game from Stoned Chiclets Block 420. Find 3 of Larry's 4,000 lost lighters before Couch Lock swallows them." />
+  <meta name="description" content="Daily hidden-object & Endless Lighter Hunt game from Stoned Chiclets Block 420. Find Larry's 4,000 lost lighters before Couch Lock swallows them." />
   <title>Lost Lighter Larry: The Couch Is Eating Them — Stoned Chiclets</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
@@ -19,7 +19,6 @@
 </head>
 <body>
   <div id="app" class="app-shell">
-    <!-- Ambient floating sugar-crystal backdrop -->
     <div class="ambient-bg" aria-hidden="true"></div>
 
     <!-- ==================== TITLE SCREEN ==================== -->
@@ -41,17 +40,42 @@
           <p class="lore-quote">"Has lost 4,000 lighters, found 3, and is pretty sure the couch is eating the rest."</p>
         </div>
 
-        <div class="daily-banner glass-subpanel">
-          <div class="daily-banner__meta">
-            <span id="daily-badge" class="daily-badge">DAILY #1</span>
-            <span id="streak-pill" class="streak-pill">Streak: 0</span>
+        <!-- Lifetime 4,000 Tracker -->
+        <div class="lifetime-bar glass-subpanel" aria-label="Lifetime lighters found">
+          <div class="lifetime-bar__top">
+            <span class="lifetime-bar__label">LIFETIME 4,000 HUNT</span>
+            <span id="lifetime-text" class="lifetime-bar__count">0 / 4,000 lighters found</span>
           </div>
-          <div id="daily-room-name" class="daily-room-name">Block 420 Living Room</div>
-          <div id="daily-status-note" class="daily-status-note">Same room for everyone today · Resets at midnight AT</div>
-          <button id="btn-play-daily" class="btn btn--primary btn--lg" type="button">
-            <span class="btn-spark"></span>
-            <span>Play Today's Daily Room</span>
-          </button>
+          <div class="lifetime-track">
+            <div id="lifetime-fill" class="lifetime-fill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Primary Modes: Daily + Endless Hunt -->
+        <div class="modes-stack">
+          <div class="daily-banner glass-subpanel">
+            <div class="daily-banner__meta">
+              <span id="daily-badge" class="daily-badge">DAILY #1</span>
+              <span id="streak-pill" class="streak-pill">Streak: 0</span>
+            </div>
+            <div id="daily-room-name" class="daily-room-name">Block 420 Living Room</div>
+            <div id="daily-status-note" class="daily-status-note">Same room for everyone today · Resets at midnight AT</div>
+            <button id="btn-play-daily" class="btn btn--primary btn--lg" type="button">
+              <span>Play Today's Daily Room</span>
+            </button>
+          </div>
+
+          <div class="endless-banner glass-subpanel">
+            <div class="daily-banner__meta">
+              <span class="endless-badge">ENDLESS HUNT</span>
+              <span id="endless-best-pill" class="endless-best-pill">Best: 0 lighters</span>
+            </div>
+            <div class="endless-title">Find As Many As You Can!</div>
+            <div class="daily-status-note">60s blitz · +5s per lighter · +12s &amp; +500 pts per room clear</div>
+            <button id="btn-play-endless" class="btn btn--endless btn--lg" type="button">
+              <span>Play Endless Lighter Hunt</span>
+            </button>
+          </div>
         </div>
 
         <div class="room-picker-section">
@@ -68,8 +92,8 @@
             <span>Squash cushions, lift pizza lids &amp; slide drawers</span>
           </div>
           <div class="how-item">
-            <strong>2. Grab 3 Lighters</strong>
-            <span>Plus 3 bonus Sight Gags stuck in gum</span>
+            <strong>2. Grab Lighters</strong>
+            <span>Plus bonus Sight Gags stuck in gum</span>
           </div>
           <div class="how-item">
             <strong>3. Beat Couch Lock</strong>
@@ -101,6 +125,7 @@
             <div class="hud-stats">
               <span id="hud-timer" class="stat-chip">00:00</span>
               <span id="hud-score" class="stat-chip stat-chip--gold">0 pts</span>
+              <span id="hud-endless-run" class="stat-chip stat-chip--mint hidden">Run: 0</span>
               <span id="hud-gulps" class="stat-chip stat-chip--warn" title="Couch Lock gulps">Gulps: 0/2</span>
             </div>
           </div>
@@ -128,7 +153,7 @@
             </div>
           </div>
 
-          <button id="btn-hint" class="btn-hint" type="button" title="Tinfoil Hat Conspiracy Napkin Hint (-150 pts, +5s)">
+          <button id="btn-hint" class="btn-hint" type="button" title="Tinfoil Hat Conspiracy Napkin Hint">
             <span class="btn-hint__top">Napkin Hint</span>
             <span id="hint-count" class="btn-hint__sub">3 left · -150</span>
           </button>
@@ -151,7 +176,14 @@
           </div>
         </div>
 
-        <!-- Floating pan/zoom helper pill -->
+        <!-- Celebratory Room Clear Banner (Endless Hunt) -->
+        <div id="room-clear-flash" class="room-clear-flash hidden" aria-live="polite">
+          <div class="room-clear-flash__card">
+            <div class="room-clear-flash__title">ROOM CLEARED!</div>
+            <div id="room-clear-flash-sub" class="room-clear-flash__sub">+12s · +500 pts · Sweeping to next crew room...</div>
+          </div>
+        </div>
+
         <div class="stage-controls">
           <button id="btn-zoom-out" class="stage-ctrl-btn" type="button" aria-label="Zoom out">−</button>
           <button id="btn-zoom-reset" class="stage-ctrl-btn stage-ctrl-btn--text" type="button">Fit</button>
@@ -160,11 +192,9 @@
 
         <div id="pan-hint" class="pan-hint">Drag to pan room · Tap props to search</div>
 
-        <!-- Deadpan toast / Couch Lock / Tinfoil Hat Napkin overlay -->
         <div id="toast-banner" class="toast-banner hidden" role="status" aria-live="polite"></div>
       </main>
 
-      <!-- Bottom action bar (lets player finish early if they already found all 3 lighters or want to keep hunting Sight Gags) -->
       <div id="finish-bar" class="finish-bar hidden">
         <div class="finish-bar__text">
           <strong>All 3 lighters found!</strong>

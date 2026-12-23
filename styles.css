@@ -1,10 +1,10 @@
 :root {
-  --bg-deep: #0d0a1c;
-  --bg-mid: #171232;
-  --glass-bg: rgba(24, 19, 52, 0.78);
-  --glass-sub: rgba(15, 11, 34, 0.62);
-  --glass-border: rgba(255, 255, 255, 0.14);
-  --glass-highlight: rgba(255, 255, 255, 0.24);
+  --bg-deep: #0b0818;
+  --bg-mid: #161031;
+  --glass-bg: rgba(22, 17, 48, 0.82);
+  --glass-sub: rgba(13, 10, 31, 0.68);
+  --glass-border: rgba(255, 255, 255, 0.15);
+  --glass-highlight: rgba(255, 255, 255, 0.28);
   --neon-amber: #ffbe3b;
   --neon-mint: #4af5b8;
   --neon-pink: #ff6bd6;
@@ -14,7 +14,7 @@
   --text-muted: #b8b1d9;
   --danger: #ff647c;
   --radius-lg: 22px;
-  --radius-md: 14px;
+  --radius-md: 15px;
   --radius-sm: 10px;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -37,7 +37,7 @@ html, body {
   overscroll-behavior: none;
 }
 
-h1, h2, h3, .game-title, .btn, .daily-badge, .hud-room__name, .result-verdict {
+h1, h2, h3, .game-title, .btn, .daily-badge, .endless-badge, .hud-room__name, .result-verdict, .endless-title {
   font-family: "Fredoka", "Nunito", sans-serif;
 }
 
@@ -60,10 +60,10 @@ h1, h2, h3, .game-title, .btn, .daily-badge, .hud-room__name, .result-verdict {
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(circle at 18% 12%, rgba(167, 123, 255, 0.24), transparent 44%),
-    radial-gradient(circle at 84% 22%, rgba(255, 190, 59, 0.16), transparent 40%),
-    radial-gradient(circle at 50% 88%, rgba(74, 245, 184, 0.14), transparent 48%),
-    linear-gradient(170deg, #0c091a 0%, #151030 50%, #0d0a1c 100%);
+    radial-gradient(circle at 18% 10%, rgba(167, 123, 255, 0.28), transparent 44%),
+    radial-gradient(circle at 86% 22%, rgba(255, 190, 59, 0.18), transparent 40%),
+    radial-gradient(circle at 50% 88%, rgba(74, 245, 184, 0.16), transparent 48%),
+    linear-gradient(170deg, #0a0717 0%, #151032 50%, #0b0818 100%);
 }
 
 .screen {
@@ -83,34 +83,35 @@ h1, h2, h3, .game-title, .btn, .daily-badge, .hud-room__name, .result-verdict {
   background: var(--glass-bg);
   border: 1px solid var(--glass-border);
   box-shadow:
-    0 14px 40px rgba(0, 0, 0, 0.45),
+    0 18px 46px rgba(0, 0, 0, 0.52),
     inset 0 1px 0 var(--glass-highlight);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
 }
 
 .glass-subpanel {
   background: var(--glass-sub);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: var(--radius-md);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 /* ==================== TITLE SCREEN ==================== */
 #title-screen {
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  padding: calc(14px + var(--safe-top)) 14px calc(24px + var(--safe-bottom));
+  padding: calc(12px + var(--safe-top)) 14px calc(24px + var(--safe-bottom));
   align-items: center;
 }
 
 .title-card {
   width: 100%;
-  max-width: 520px;
+  max-width: 540px;
   border-radius: var(--radius-lg);
-  padding: 18px 16px 16px;
+  padding: 16px 15px 16px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
 
 .brand-pill {
@@ -145,26 +146,26 @@ h1, h2, h3, .game-title, .btn, .daily-badge, .hud-room__name, .result-verdict {
 
 .hero-sprites {
   position: relative;
-  width: 260px;
-  height: 122px;
+  width: 266px;
+  height: 118px;
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  margin-bottom: 4px;
+  margin-bottom: 2px;
 }
 
 .hero-sprite {
   object-fit: contain;
-  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.55));
+  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.6));
   user-select: none;
   pointer-events: none;
 }
 
 .hero-sprite--larry {
-  width: 116px;
-  height: 116px;
+  width: 114px;
+  height: 114px;
   z-index: 3;
-  animation: floatBob 3.4s ease-in-out infinite;
+  animation: floatBob 3.2s ease-in-out infinite;
 }
 
 .hero-sprite--couch {
@@ -175,18 +176,18 @@ h1, h2, h3, .game-title, .btn, .daily-badge, .hud-room__name, .result-verdict {
   bottom: 0;
   z-index: 2;
   transform: rotate(-5deg);
-  animation: couchBreathe 4.2s ease-in-out infinite;
+  animation: couchBreathe 4.0s ease-in-out infinite;
 }
 
 .hero-sprite--ghost {
-  width: 86px;
-  height: 86px;
+  width: 84px;
+  height: 84px;
   position: absolute;
   right: 8px;
   bottom: 12px;
   z-index: 2;
-  opacity: 0.92;
-  animation: ghostFloat 3.8s ease-in-out infinite;
+  opacity: 0.94;
+  animation: ghostFloat 3.6s ease-in-out infinite;
 }
 
 .game-title {
@@ -197,32 +198,92 @@ h1, h2, h3, .game-title, .btn, .daily-badge, .hud-room__name, .result-verdict {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  text-shadow: 0 4px 20px rgba(255, 190, 59, 0.25);
+  filter: drop-shadow(0 4px 16px rgba(255, 190, 59, 0.25));
 }
 
 .game-subtitle {
-  margin: 4px 0 0;
+  margin: 3px 0 0;
   font-family: "Fredoka", sans-serif;
-  font-size: 16px;
+  font-size: 15.5px;
   color: var(--neon-mint);
   font-weight: 600;
 }
 
 .lore-quote {
-  margin: 8px 0 0;
-  font-size: 12.5px;
-  line-height: 1.4;
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.38;
   color: var(--text-muted);
   max-width: 340px;
 }
 
-.daily-banner {
-  padding: 14px;
+/* Lifetime 4,000 Tracker */
+.lifetime-bar {
+  padding: 10px 12px;
   display: flex;
   flex-direction: column;
   gap: 6px;
-  border-color: rgba(255, 190, 59, 0.28);
-  background: linear-gradient(145deg, rgba(44, 30, 82, 0.72), rgba(18, 13, 38, 0.8));
+  border-color: rgba(255, 190, 59, 0.24);
+}
+
+.lifetime-bar__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.lifetime-bar__label {
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.lifetime-bar__count {
+  color: var(--neon-amber);
+}
+
+.lifetime-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.lifetime-fill {
+  height: 100%;
+  min-width: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--neon-amber), var(--neon-pink), var(--neon-mint));
+  box-shadow: 0 0 12px rgba(255, 190, 59, 0.55);
+  transition: width 0.5s ease;
+}
+
+.modes-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.daily-banner {
+  padding: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  border-color: rgba(255, 190, 59, 0.32);
+  background: linear-gradient(145deg, rgba(48, 32, 88, 0.78), rgba(18, 13, 40, 0.84));
+}
+
+.endless-banner {
+  padding: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  border-color: rgba(74, 245, 184, 0.35);
+  background: linear-gradient(145deg, rgba(16, 52, 68, 0.76), rgba(18, 16, 46, 0.86));
 }
 
 .daily-banner__meta {
@@ -243,8 +304,19 @@ h1, h2, h3, .game-title, .btn, .daily-badge, .hud-room__name, .result-verdict {
   letter-spacing: 0.05em;
 }
 
+.endless-badge {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--neon-mint), var(--neon-cyan));
+  color: #0b1b26;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
 .streak-pill {
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 800;
   color: var(--neon-mint);
   background: rgba(74, 245, 184, 0.12);
@@ -253,17 +325,27 @@ h1, h2, h3, .game-title, .btn, .daily-badge, .hud-room__name, .result-verdict {
   border-radius: 999px;
 }
 
-.daily-room-name {
+.endless-best-pill {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--neon-cyan);
+  background: rgba(76, 215, 255, 0.12);
+  border: 1px solid rgba(76, 215, 255, 0.3);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.daily-room-name, .endless-title {
   font-family: "Fredoka", sans-serif;
-  font-size: 19px;
+  font-size: 18px;
   font-weight: 600;
   color: #fff;
 }
 
 .daily-status-note {
-  font-size: 12px;
+  font-size: 11.8px;
   color: var(--text-muted);
-  margin-bottom: 4px;
+  margin-bottom: 3px;
 }
 
 /* Buttons */
@@ -271,7 +353,7 @@ h1, h2, h3, .game-title, .btn, .daily-badge, .hud-room__name, .result-verdict {
   position: relative;
   border: none;
   border-radius: 14px;
-  padding: 12px 16px;
+  padding: 11px 16px;
   font-size: 15px;
   font-weight: 700;
   cursor: pointer;
@@ -288,15 +370,21 @@ h1, h2, h3, .game-title, .btn, .daily-badge, .hud-room__name, .result-verdict {
 }
 
 .btn--primary {
-  background: linear-gradient(135deg, #ffce4b 0%, #ff9336 100%);
+  background: linear-gradient(135deg, #ffd452 0%, #ff9130 100%);
   color: #1d0f2b;
-  box-shadow: 0 8px 22px rgba(255, 162, 54, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  box-shadow: 0 8px 22px rgba(255, 162, 54, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+.btn--endless {
+  background: linear-gradient(135deg, #52ffc1 0%, #3ac8ff 100%);
+  color: #0b1929;
+  box-shadow: 0 8px 22px rgba(74, 245, 184, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.75);
 }
 
 .btn--lg {
   width: 100%;
-  font-size: 16.5px;
-  min-height: 50px;
+  font-size: 16px;
+  min-height: 48px;
 }
 
 .btn--sm {
@@ -308,20 +396,20 @@ h1, h2, h3, .game-title, .btn, .daily-badge, .hud-room__name, .result-verdict {
 .btn--secondary {
   background: rgba(255, 255, 255, 0.12);
   color: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.22);
 }
 
 .btn--x {
-  background: #10131a;
+  background: #0e1117;
   color: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.26);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42);
 }
 
 .btn--ghost {
-  background: rgba(167, 123, 255, 0.15);
+  background: rgba(167, 123, 255, 0.16);
   color: #e6dcff;
-  border: 1px solid rgba(167, 123, 255, 0.35);
+  border: 1px solid rgba(167, 123, 255, 0.36);
 }
 
 .link-btn {
@@ -371,16 +459,16 @@ h1, h2, h3, .game-title, .btn, .daily-badge, .hud-room__name, .result-verdict {
   text-align: left;
   padding: 11px 11px 10px;
   border-radius: 14px;
-  background: rgba(20, 16, 44, 0.8);
+  background: linear-gradient(160deg, rgba(28, 22, 60, 0.85), rgba(16, 12, 36, 0.88));
   border: 1px solid rgba(255, 255, 255, 0.12);
   color: var(--text-main);
   cursor: pointer;
   display: flex;
   flex-direction: column;
   gap: 4px;
-  transition: transform 0.14s ease, border-color 0.14s ease;
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
   overflow: hidden;
-  min-height: 88px;
+  min-height: 86px;
 }
 
 .room-card:active {
@@ -388,7 +476,8 @@ h1, h2, h3, .game-title, .btn, .daily-badge, .hud-room__name, .result-verdict {
 }
 
 .room-card:hover {
-  border-color: rgba(255, 190, 59, 0.5);
+  border-color: rgba(255, 190, 59, 0.55);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
 }
 
 .room-card__accent {
@@ -441,7 +530,7 @@ h1, h2, h3, .game-title, .btn, .daily-badge, .hud-room__name, .result-verdict {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
-  padding: 10px 10px;
+  padding: 10px;
 }
 
 .how-item {
@@ -541,6 +630,11 @@ h1, h2, h3, .game-title, .btn, .daily-badge, .hud-room__name, .result-verdict {
   flex-shrink: 0;
 }
 
+.mode-tag--endless {
+  background: rgba(74, 245, 184, 0.2);
+  color: var(--neon-mint);
+}
+
 .hud-room__name {
   margin: 0;
   font-size: 15px;
@@ -553,7 +647,7 @@ h1, h2, h3, .game-title, .btn, .daily-badge, .hud-room__name, .result-verdict {
 .hud-stats {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   flex-wrap: wrap;
 }
 
@@ -571,9 +665,21 @@ h1, h2, h3, .game-title, .btn, .daily-badge, .hud-room__name, .result-verdict {
   background: rgba(255, 190, 59, 0.14);
 }
 
+.stat-chip--mint {
+  color: var(--neon-mint);
+  background: rgba(74, 245, 184, 0.14);
+}
+
 .stat-chip--warn {
   color: #ffb0c0;
   background: rgba(255, 100, 124, 0.14);
+}
+
+.stat-chip--urgent {
+  color: #fff;
+  background: rgba(255, 71, 87, 0.85);
+  box-shadow: 0 0 14px rgba(255, 71, 87, 0.7);
+  animation: urgentPulse 0.65s ease-in-out infinite;
 }
 
 .hud-bottom {
@@ -600,7 +706,7 @@ h1, h2, h3, .game-title, .btn, .daily-badge, .hud-room__name, .result-verdict {
 }
 
 .hud-larry-img.larry-pop {
-  transform: translateY(-4px) scale(1.1);
+  transform: translateY(-4px) scale(1.12);
 }
 
 .hud-larry-img.larry-sigh {
@@ -649,7 +755,7 @@ h1, h2, h3, .game-title, .btn, .daily-badge, .hud-room__name, .result-verdict {
   border-style: solid;
   border-color: var(--neon-amber);
   background: rgba(255, 190, 59, 0.22);
-  box-shadow: 0 0 12px rgba(255, 190, 59, 0.45);
+  box-shadow: 0 0 12px rgba(255, 190, 59, 0.5);
   animation: slotPop 0.35s ease;
 }
 
@@ -657,7 +763,7 @@ h1, h2, h3, .game-title, .btn, .daily-badge, .hud-room__name, .result-verdict {
   border-style: solid;
   border-color: var(--neon-pink);
   background: rgba(255, 107, 214, 0.22);
-  box-shadow: 0 0 12px rgba(255, 107, 214, 0.45);
+  box-shadow: 0 0 12px rgba(255, 107, 214, 0.5);
   animation: slotPop 0.35s ease;
 }
 
@@ -668,7 +774,7 @@ h1, h2, h3, .game-title, .btn, .daily-badge, .hud-room__name, .result-verdict {
 
 .btn-hint {
   border: 1px solid rgba(76, 215, 255, 0.45);
-  background: linear-gradient(145deg, rgba(35, 76, 114, 0.72), rgba(20, 32, 66, 0.85));
+  background: linear-gradient(145deg, rgba(35, 76, 114, 0.78), rgba(20, 32, 66, 0.88));
   color: #e9f9ff;
   border-radius: 12px;
   padding: 6px 10px;
@@ -713,7 +819,7 @@ h1, h2, h3, .game-title, .btn, .daily-badge, .hud-room__name, .result-verdict {
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
-  background: #0a0817;
+  background: radial-gradient(circle at 50% 50%, #151030 0%, #090614 100%);
   cursor: grab;
 }
 
@@ -729,6 +835,9 @@ h1, h2, h3, .game-title, .btn, .daily-badge, .hud-room__name, .result-verdict {
   height: 540px;
   transform-origin: 0 0;
   will-change: transform;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.1);
 }
 
 .room-backdrop, .room-cameos, .room-props, .room-items, .room-fx {
@@ -751,11 +860,16 @@ h1, h2, h3, .game-title, .btn, .daily-badge, .hud-room__name, .result-verdict {
   pointer-events: auto;
   cursor: pointer;
   transition: transform 0.2s ease;
-  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.55));
+  filter: drop-shadow(0 12px 16px rgba(0, 0, 0, 0.62));
+  animation: cameoIdle 3.8s ease-in-out infinite;
+}
+
+.cameo-wrap:nth-child(2n) {
+  animation-delay: -1.4s;
 }
 
 .cameo-wrap:active {
-  transform: scale(0.94);
+  transform: scale(0.93);
 }
 
 .cameo-wrap img {
@@ -768,7 +882,7 @@ h1, h2, h3, .game-title, .btn, .daily-badge, .hud-room__name, .result-verdict {
 
 .cameo-wrap.couch-gulping {
   animation: couchChomp 0.85s ease-in-out 2;
-  filter: drop-shadow(0 0 18px rgba(255, 190, 59, 0.85));
+  filter: drop-shadow(0 0 22px rgba(255, 190, 59, 0.95));
 }
 
 .cameo-wrap.diamond-sparkle {
@@ -789,49 +903,48 @@ h1, h2, h3, .game-title, .btn, .daily-badge, .hud-room__name, .result-verdict {
   justify-content: center;
   min-width: 48px;
   min-height: 48px;
-  transition: transform 0.28s cubic-bezier(0.22, 1.28, 0.36, 1), filter 0.2s ease;
+  transition: transform 0.28s cubic-bezier(0.22, 1.32, 0.36, 1), filter 0.2s ease;
 }
 
 .prop-btn svg {
   width: 100%;
   height: 100%;
   display: block;
-  filter: drop-shadow(0 7px 12px rgba(0, 0, 0, 0.45));
-  transition: transform 0.28s cubic-bezier(0.22, 1.28, 0.36, 1), opacity 0.24s ease;
+  filter: drop-shadow(0 9px 14px rgba(0, 0, 0, 0.52));
+  transition: transform 0.3s cubic-bezier(0.22, 1.34, 0.36, 1), opacity 0.24s ease;
 }
 
 .prop-btn:hover svg {
-  filter: drop-shadow(0 0 12px rgba(255, 224, 130, 0.45)) drop-shadow(0 7px 12px rgba(0, 0, 0, 0.45));
+  filter: drop-shadow(0 0 14px rgba(255, 224, 130, 0.5)) drop-shadow(0 9px 14px rgba(0, 0, 0, 0.52));
 }
 
-/* Prop open states by action type */
 .prop-btn.prop--open[data-action="squash"] svg {
-  transform: translateY(-16px) scaleX(1.07) scaleY(0.82) rotate(-3deg);
+  transform: translateY(-18px) scaleX(1.08) scaleY(0.8) rotate(-3deg);
 }
 
 .prop-btn.prop--open[data-action="lift"] svg {
-  transform: translateY(-20px) rotate(-11deg);
+  transform: translateY(-22px) rotate(-12deg);
 }
 
 .prop-btn.prop--open[data-action="slide"] svg {
-  transform: translateX(18px) translateY(8px);
+  transform: translateX(20px) translateY(8px);
 }
 
 .prop-btn.prop--open[data-action="part"] svg {
-  transform: scaleX(0.76) translateX(-14px);
+  transform: scaleX(0.74) translateX(-16px);
 }
 
 .prop-btn.prop--open[data-action="flip"] svg {
-  transform: rotate(18deg) translateY(-12px);
+  transform: rotate(20deg) translateY(-14px);
 }
 
 .prop-btn.prop--open[data-action="shake"] svg {
-  transform: rotate(-12deg) translateY(-8px);
+  transform: rotate(-14deg) translateY(-10px);
 }
 
 .prop-btn.prop--empty-checked svg {
-  opacity: 0.62;
-  filter: saturate(0.72) drop-shadow(0 4px 8px rgba(0, 0, 0, 0.35));
+  opacity: 0.58;
+  filter: saturate(0.68) drop-shadow(0 4px 8px rgba(0, 0, 0, 0.35));
 }
 
 .prop-btn.prop--wrong {
@@ -844,12 +957,12 @@ h1, h2, h3, .game-title, .btn, .daily-badge, .hud-room__name, .result-verdict {
   inset: -10px;
   border-radius: 20px;
   border: 3px solid var(--neon-cyan);
-  box-shadow: 0 0 22px var(--neon-cyan), inset 0 0 14px rgba(76, 215, 255, 0.35);
+  box-shadow: 0 0 24px var(--neon-cyan), inset 0 0 16px rgba(76, 215, 255, 0.38);
   animation: hintRing 0.9s ease-in-out 4;
   pointer-events: none;
 }
 
-/* Revealed collectible items (Lighters & Sight Gags) */
+/* Revealed collectible items (Heroic Glossy Lighters & Sight Gags) */
 .room-items {
   pointer-events: none;
 }
@@ -861,43 +974,48 @@ h1, h2, h3, .game-title, .btn, .daily-badge, .hud-room__name, .result-verdict {
   background: none;
   padding: 0;
   cursor: pointer;
-  width: 58px;
-  height: 58px;
+  width: 64px;
+  height: 64px;
   transform: translate(-50%, -50%);
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 15;
-  animation: itemPopIn 0.36s cubic-bezier(0.22, 1.4, 0.36, 1) forwards;
+  z-index: 16;
+  animation: itemPopIn 0.36s cubic-bezier(0.22, 1.45, 0.36, 1) forwards;
 }
 
 .item-collect::before {
   content: "";
   position: absolute;
-  inset: 2px;
+  inset: -4px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 214, 79, 0.48) 0%, rgba(255, 190, 59, 0) 72%);
-  animation: itemGlow 1.3s ease-in-out infinite;
+  background: radial-gradient(circle, rgba(255, 224, 96, 0.68) 0%, rgba(255, 168, 48, 0.25) 45%, rgba(255, 190, 59, 0) 74%);
+  animation: itemGlow 1.15s ease-in-out infinite;
 }
 
 .item-collect--gag::before {
-  background: radial-gradient(circle, rgba(255, 107, 214, 0.52) 0%, rgba(255, 107, 214, 0) 72%);
+  background: radial-gradient(circle, rgba(255, 120, 224, 0.68) 0%, rgba(255, 107, 214, 0.22) 45%, rgba(255, 107, 214, 0) 74%);
 }
 
 .item-collect svg {
   position: relative;
   z-index: 2;
-  width: 48px;
-  height: 48px;
-  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.55));
+  width: 54px;
+  height: 54px;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.62));
+}
+
+.lighter-flame {
+  transform-origin: 31px 16px;
+  animation: flameFlicker 0.45s ease-in-out infinite alternate;
 }
 
 .item-collect.item--collected {
-  animation: itemFlyOut 0.38s ease forwards;
+  animation: itemFlyToHud 0.42s cubic-bezier(0.25, 0.9, 0.35, 1) forwards;
   pointer-events: none;
 }
 
-/* FX layer (sparkles, score pops, gulp trail) */
+/* FX layer */
 .room-fx {
   pointer-events: none;
   z-index: 25;
@@ -907,11 +1025,11 @@ h1, h2, h3, .game-title, .btn, .daily-badge, .hud-room__name, .result-verdict {
   position: absolute;
   transform: translate(-50%, -50%);
   font-family: "Fredoka", sans-serif;
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 700;
   white-space: nowrap;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
-  animation: floatUpFade 1.05s ease-out forwards;
+  text-shadow: 0 3px 12px rgba(0, 0, 0, 0.92);
+  animation: floatUpFade 1.1s ease-out forwards;
 }
 
 .float-pop--good { color: var(--neon-amber); }
@@ -925,8 +1043,8 @@ h1, h2, h3, .game-title, .btn, .daily-badge, .hud-room__name, .result-verdict {
   height: 9px;
   border-radius: 50%;
   background: var(--neon-amber);
-  box-shadow: 0 0 10px currentColor;
-  animation: sparkleBurst 0.58s ease-out forwards;
+  box-shadow: 0 0 12px currentColor;
+  animation: sparkleBurst 0.62s ease-out forwards;
 }
 
 .gulp-trail-svg {
@@ -940,18 +1058,18 @@ h1, h2, h3, .game-title, .btn, .daily-badge, .hud-room__name, .result-verdict {
 .gulp-trail-path {
   fill: none;
   stroke: var(--neon-amber);
-  stroke-width: 5;
+  stroke-width: 5.5;
   stroke-linecap: round;
   stroke-dasharray: 10 10;
-  filter: drop-shadow(0 0 8px rgba(255, 190, 59, 0.85));
+  filter: drop-shadow(0 0 10px rgba(255, 190, 59, 0.95));
   animation: gulpTrailFade 2.1s ease-out forwards;
 }
 
 /* Hotbox Ghost Fog */
 .hotbox-fog {
   position: absolute;
-  width: 240px;
-  height: 190px;
+  width: 250px;
+  height: 196px;
   z-index: 22;
   cursor: pointer;
   display: flex;
@@ -963,21 +1081,21 @@ h1, h2, h3, .game-title, .btn, .daily-badge, .hud-room__name, .result-verdict {
 .fog-cloud {
   position: absolute;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(212, 238, 255, 0.62) 0%, rgba(162, 194, 240, 0.34) 48%, rgba(140, 160, 220, 0) 76%);
-  filter: blur(8px);
+  background: radial-gradient(circle, rgba(220, 242, 255, 0.68) 0%, rgba(164, 196, 246, 0.36) 48%, rgba(140, 160, 220, 0) 76%);
+  filter: blur(9px);
 }
 
 .fog-cloud--a {
-  width: 220px;
-  height: 155px;
+  width: 228px;
+  height: 160px;
   left: 6px;
   top: 16px;
   animation: fogDrift 3.6s ease-in-out infinite;
 }
 
 .fog-cloud--b {
-  width: 190px;
-  height: 135px;
+  width: 196px;
+  height: 140px;
   right: 4px;
   bottom: 6px;
   animation: fogDrift 4.4s ease-in-out infinite reverse;
@@ -986,11 +1104,11 @@ h1, h2, h3, .game-title, .btn, .daily-badge, .hud-room__name, .result-verdict {
 .fog-ghost {
   position: relative;
   z-index: 2;
-  width: 82px;
-  height: 82px;
+  width: 84px;
+  height: 84px;
   object-fit: contain;
-  opacity: 0.9;
-  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45));
+  opacity: 0.92;
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.48));
   animation: ghostFloat 2.8s ease-in-out infinite;
 }
 
@@ -1002,10 +1120,46 @@ h1, h2, h3, .game-title, .btn, .daily-badge, .hud-room__name, .result-verdict {
   font-size: 12px;
   font-weight: 600;
   color: #14102b;
-  background: rgba(255, 255, 255, 0.88);
-  padding: 3px 9px;
+  background: rgba(255, 255, 255, 0.92);
+  padding: 3px 10px;
   border-radius: 999px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.38);
+}
+
+/* Celebratory Endless Room Clear Flash */
+.room-clear-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 42;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle, rgba(74, 245, 184, 0.28) 0%, rgba(12, 9, 28, 0.65) 100%);
+  pointer-events: none;
+  animation: flashIn 0.25s ease;
+}
+
+.room-clear-flash__card {
+  padding: 18px 24px;
+  border-radius: 20px;
+  background: linear-gradient(145deg, rgba(24, 18, 56, 0.96), rgba(14, 48, 62, 0.96));
+  border: 2px solid var(--neon-mint);
+  box-shadow: 0 0 36px rgba(74, 245, 184, 0.55);
+  text-align: center;
+}
+
+.room-clear-flash__title {
+  font-family: "Fredoka", sans-serif;
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--neon-mint);
+}
+
+.room-clear-flash__sub {
+  margin-top: 4px;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #fff3c4;
 }
 
 /* Stage controls & toast */
@@ -1016,7 +1170,7 @@ h1, h2, h3, .game-title, .btn, .daily-badge, .hud-room__name, .result-verdict {
   z-index: 30;
   display: flex;
   gap: 5px;
-  background: rgba(16, 12, 36, 0.78);
+  background: rgba(16, 12, 36, 0.82);
   border: 1px solid rgba(255, 255, 255, 0.16);
   padding: 4px;
   border-radius: 12px;
@@ -1048,9 +1202,9 @@ h1, h2, h3, .game-title, .btn, .daily-badge, .hud-room__name, .result-verdict {
   z-index: 28;
   font-size: 11px;
   font-weight: 700;
-  color: rgba(248, 246, 255, 0.84);
-  background: rgba(14, 10, 32, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: rgba(248, 246, 255, 0.86);
+  background: rgba(14, 10, 32, 0.76);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   padding: 6px 10px;
   border-radius: 999px;
   pointer-events: none;
@@ -1070,7 +1224,7 @@ h1, h2, h3, .game-title, .btn, .daily-badge, .hud-room__name, .result-verdict {
   font-weight: 700;
   line-height: 1.35;
   text-align: center;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
   animation: toastIn 0.24s ease;
 }
 
@@ -1097,8 +1251,8 @@ h1, h2, h3, .game-title, .btn, .daily-badge, .hud-room__name, .result-verdict {
 .finish-bar {
   position: relative;
   z-index: 32;
-  background: linear-gradient(90deg, rgba(30, 22, 66, 0.95), rgba(20, 44, 58, 0.95));
-  border-top: 1px solid rgba(74, 245, 184, 0.4);
+  background: linear-gradient(90deg, rgba(30, 22, 66, 0.96), rgba(20, 44, 58, 0.96));
+  border-top: 1px solid rgba(74, 245, 184, 0.45);
   padding: 10px 14px calc(10px + var(--safe-bottom));
   display: flex;
   align-items: center;
@@ -1133,8 +1287,8 @@ h1, h2, h3, .game-title, .btn, .daily-badge, .hud-room__name, .result-verdict {
 .modal-backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(7, 5, 18, 0.78);
-  backdrop-filter: blur(6px);
+  background: rgba(7, 5, 18, 0.8);
+  backdrop-filter: blur(7px);
 }
 
 .result-card {
@@ -1161,7 +1315,7 @@ h1, h2, h3, .game-title, .btn, .daily-badge, .hud-room__name, .result-verdict {
   width: 72px;
   height: 72px;
   object-fit: contain;
-  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.5));
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.52));
   flex-shrink: 0;
 }
 
@@ -1229,17 +1383,9 @@ h1, h2, h3, .game-title, .btn, .daily-badge, .hud-room__name, .result-verdict {
   gap: 8px;
 }
 
-.score-row strong {
-  color: #fff;
-}
-
-.score-row--neg strong {
-  color: #ff99aa;
-}
-
-.score-row--bonus strong {
-  color: var(--neon-mint);
-}
+.score-row strong { color: #fff; }
+.score-row--neg strong { color: #ff99aa; }
+.score-row--bonus strong { color: var(--neon-mint); }
 
 .result-actions, .result-nav {
   display: grid;
@@ -1258,6 +1404,11 @@ h1, h2, h3, .game-title, .btn, .daily-badge, .hud-room__name, .result-verdict {
   50% { transform: translateY(-6px); }
 }
 
+@keyframes cameoIdle {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-4px); }
+}
+
 @keyframes couchBreathe {
   0%, 100% { transform: rotate(-5deg) scale(1); }
   50% { transform: rotate(-3deg) scale(1.04, 0.97); }
@@ -1266,6 +1417,21 @@ h1, h2, h3, .game-title, .btn, .daily-badge, .hud-room__name, .result-verdict {
 @keyframes ghostFloat {
   0%, 100% { transform: translateY(0px) translateX(0px); }
   50% { transform: translateY(-8px) translateX(4px); }
+}
+
+@keyframes flameFlicker {
+  0% { transform: scale(0.92, 0.96) rotate(-4deg); }
+  100% { transform: scale(1.08, 1.12) rotate(4deg); }
+}
+
+@keyframes urgentPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+
+@keyframes flashIn {
+  0% { opacity: 0; transform: scale(0.92); }
+  100% { opacity: 1; transform: scale(1); }
 }
 
 @keyframes slotPop {
@@ -1287,27 +1453,28 @@ h1, h2, h3, .game-title, .btn, .daily-badge, .hud-room__name, .result-verdict {
 }
 
 @keyframes itemPopIn {
-  0% { transform: translate(-50%, -25%) scale(0.35); opacity: 0; }
+  0% { transform: translate(-50%, -20%) scale(0.3); opacity: 0; }
   100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
 }
 
 @keyframes itemGlow {
-  0%, 100% { transform: scale(0.92); opacity: 0.72; }
-  50% { transform: scale(1.16); opacity: 1; }
+  0%, 100% { transform: scale(0.9); opacity: 0.72; }
+  50% { transform: scale(1.18); opacity: 1; }
 }
 
-@keyframes itemFlyOut {
+@keyframes itemFlyToHud {
   0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
-  100% { transform: translate(-50%, -140%) scale(1.35); opacity: 0; }
+  45% { transform: translate(-50%, -140%) scale(1.38); opacity: 0.95; }
+  100% { transform: translate(-50%, -280%) scale(0.5); opacity: 0; }
 }
 
 @keyframes floatUpFade {
   0% { transform: translate(-50%, -20%); opacity: 1; }
-  100% { transform: translate(-50%, -120%); opacity: 0; }
+  100% { transform: translate(-50%, -135%); opacity: 0; }
 }
 
 @keyframes sparkleBurst {
-  0% { transform: translate(0, 0) scale(1.1); opacity: 1; }
+  0% { transform: translate(0, 0) scale(1.15); opacity: 1; }
   100% { transform: translate(var(--dx), var(--dy)) scale(0.15); opacity: 0; }
 }
 
@@ -1319,13 +1486,13 @@ h1, h2, h3, .game-title, .btn, .daily-badge, .hud-room__name, .result-verdict {
 
 @keyframes couchChomp {
   0%, 100% { transform: scale(1); }
-  35% { transform: scale(1.18, 0.86) rotate(-4deg); }
-  65% { transform: scale(0.92, 1.14) rotate(4deg); }
+  35% { transform: scale(1.2, 0.84) rotate(-5deg); }
+  65% { transform: scale(0.9, 1.15) rotate(5deg); }
 }
 
 @keyframes diamondPulse {
-  0%, 100% { filter: drop-shadow(0 0 8px rgba(76, 215, 255, 0.55)); }
-  50% { filter: drop-shadow(0 0 18px rgba(255, 255, 255, 0.9)); }
+  0%, 100% { filter: drop-shadow(0 0 8px rgba(76, 215, 255, 0.58)); }
+  50% { filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.95)); }
 }
 
 @keyframes fogDrift {
@@ -1339,13 +1506,8 @@ h1, h2, h3, .game-title, .btn, .daily-badge, .hud-room__name, .result-verdict {
 }
 
 @media (min-width: 720px) {
-  .title-card {
-    padding: 24px 24px 20px;
-  }
-  .room-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .hud {
-    padding: 10px 18px;
-  }
+  .title-card { padding: 22px 22px 18px; }
+  .modes-stack { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .room-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .hud { padding: 10px 18px; }
 }

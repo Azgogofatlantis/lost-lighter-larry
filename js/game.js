@@ -56,11 +56,20 @@ function shuffleWithRng(arr, rng) {
 
 // ==================== STORAGE ====================
 function loadProgress() {
+  const defaults = {
+    streak: 0,
+    lastDailyDate: null,
+    dailyDoneDate: null,
+    bestByRoom: {},
+    lifetimeLighters: 0,
+    endlessBestLighters: 0,
+    endlessBestScore: 0
+  };
   try {
     const raw = localStorage.getItem("lll_progress_v1");
-    if (raw) return JSON.parse(raw);
+    if (raw) return Object.assign(defaults, JSON.parse(raw));
   } catch (_) {}
-  return { streak: 0, lastDailyDate: null, dailyDoneDate: null, bestByRoom: {} };
+  return defaults;
 }
 
 function saveProgress(data) {
@@ -69,16 +78,26 @@ function saveProgress(data) {
   } catch (_) {}
 }
 
+function addLifetimeLighter() {
+  progress = loadProgress();
+  progress.lifetimeLighters = (progress.lifetimeLighters || 0) + 1;
+  saveProgress(progress);
+}
+
 // ==================== DOM REFS ====================
 const titleScreen = document.getElementById("title-screen");
 const gameScreen = document.getElementById("game-screen");
 const resultModal = document.getElementById("result-modal");
 
+const lifetimeTextEl = document.getElementById("lifetime-text");
+const lifetimeFillEl = document.getElementById("lifetime-fill");
 const dailyBadgeEl = document.getElementById("daily-badge");
 const streakPillEl = document.getElementById("streak-pill");
 const dailyRoomNameEl = document.getElementById("daily-room-name");
 const dailyStatusNoteEl = document.getElementById("daily-status-note");
 const btnPlayDaily = document.getElementById("btn-play-daily");
+const endlessBestPillEl = document.getElementById("endless-best-pill");
+const btnPlayEndless = document.getElementById("btn-play-endless");
 const roomGridEl = document.getElementById("room-grid");
 const btnTitleMute = document.getElementById("btn-title-mute");
 
@@ -90,6 +109,7 @@ const hudModeTag = document.getElementById("hud-mode-tag");
 const hudRoomName = document.getElementById("hud-room-name");
 const hudTimer = document.getElementById("hud-timer");
 const hudScore = document.getElementById("hud-score");
+const hudEndlessRun = document.getElementById("hud-endless-run");
 const hudGulps = document.getElementById("hud-gulps");
 const hudLarryImg = document.getElementById("hud-larry-img");
 const lighterSlotsEl = document.getElementById("lighter-slots");
@@ -105,6 +125,8 @@ const roomPropsEl = document.getElementById("room-props");
 const roomItemsEl = document.getElementById("room-items");
 const roomFxEl = document.getElementById("room-fx");
 const hotboxFogEl = document.getElementById("hotbox-fog");
+const roomClearFlashEl = document.getElementById("room-clear-flash");
+const roomClearFlashSubEl = document.getElementById("room-clear-flash-sub");
 const toastBannerEl = document.getElementById("toast-banner");
 const panHintEl = document.getElementById("pan-hint");
 const finishBarEl = document.getElementById("finish-bar");
@@ -137,9 +159,9 @@ let state = null;
 let tickInterval = null;
 let toastTimeout = null;
 let fogHideTimeout = null;
+let sweepTimeout = null;
 let lastShareText = "";
 
-// Pan & zoom transform state
 const cam = {
   x: 0,
   y: 0,
@@ -174,14 +196,26 @@ function syncMuteUI() {
 function renderTitleScreen() {
   progress = loadProgress();
   const daily = getTodayDailyInfo();
+
+  const life = progress.lifetimeLighters || 0;
+  lifetimeTextEl.textContent = "Lifetime: " + life.toLocaleString() + " / 4,000 lighters found";
+  const pct = Math.min(100, (life / 4000) * 100);
+  lifetimeFillEl.style.width = (life > 0 ? Math.max(2, pct) : 0) + "%";
+
   dailyBadgeEl.textContent = "DAILY #" + daily.dailyNum;
   streakPillEl.textContent = "Streak: " + progress.streak;
   dailyRoomNameEl.textContent = daily.room.name;
   if (progress.dailyDoneDate === daily.dateKey) {
-    dailyStatusNoteEl.textContent = "Completed today! Replay anytime or try another crew room.";
+    dailyStatusNoteEl.textContent = "Completed today! Replay anytime or jump into Endless Hunt.";
   } else {
     dailyStatusNoteEl.textContent = "Same room for everyone today · Resets at midnight AT";
   }
+
+  const bestL = progress.endlessBestLighters || 0;
+  const bestS = progress.endlessBestScore || 0;
+  endlessBestPillEl.textContent = bestL > 0
+    ? ("Best: " + bestL + " lighters · " + bestS.toLocaleString() + " pts")
+    : "Best: 0 lighters";
 
   roomGridEl.innerHTML = "";
   ROOMS.forEach((room) => {
@@ -194,14 +228,14 @@ function renderTitleScreen() {
       '<span class="room-card__accent" style="background:' + room.accent + '"></span>',
       '<div class="room-card__top">',
       '  <span class="room-card__diff">' + room.difficulty + '</span>',
-      best ? '  <span class="room-card__best">' + best + ' pts</span>' : '',
+      best ? '  <span class="room-card__best">' + best.toLocaleString() + ' pts</span>' : '',
       '</div>',
       '<div class="room-card__name">' + room.name + '</div>',
       '<div class="room-card__crew">' + room.crew + '</div>'
     ].join("");
     btn.addEventListener("click", () => {
       sound.unlock();
-      startRoom(room.id, false);
+      startStandardRoom(room.id, false);
     });
     roomGridEl.appendChild(btn);
   });
@@ -213,8 +247,6 @@ function renderTitleScreen() {
 function fitCameraToViewport() {
   const rect = stageViewport.getBoundingClientRect();
   if (!rect.width || !rect.height) return;
-  // On portrait phones, scale to fit height comfortably so room is ~1.4-1.6 screens wide to pan!
-  // On wider screens, fit cleanly inside viewport.
   const fitW = rect.width / WORLD_W;
   const fitH = rect.height / WORLD_H;
   cam.minScale = Math.min(fitW, fitH);
@@ -328,43 +360,42 @@ function setupStageGestures() {
   }, { passive: false });
 }
 
-// ==================== GAMEPLAY ====================
-function startRoom(roomId, isDaily) {
-  stopTimers();
-  const room = ROOMS.find((r) => r.id === roomId) || ROOMS[0];
-  const daily = getTodayDailyInfo();
-  const seedStr = isDaily ? ("daily-" + daily.dateKey + "-" + room.id) : ("free-" + room.id + "-" + Date.now());
-  const rng = mulberry32(hashString(seedStr));
-
+// ==================== ROOM SETUP HELPERS ====================
+function buildRoomPropsState(room, rng) {
   const shuffledProps = shuffleWithRng(room.props, rng);
   const lighterPropIds = shuffledProps.slice(0, 3).map((p) => p.id);
   const gagPropIds = shuffledProps.slice(3, 6).map((p) => p.id);
 
   const propState = {};
   room.props.forEach((p) => {
-    propState[p.id] = {
-      prop: p,
-      opened: false,
-      item: null // { kind: 'lighter'|'gag', variant/gag, revealed: false, collected: false }
-    };
+    propState[p.id] = { prop: p, opened: false, item: null };
   });
-
   lighterPropIds.forEach((pid, idx) => {
     propState[pid].item = { kind: "lighter", variant: idx, revealed: false, collected: false };
   });
-
   gagPropIds.forEach((pid, idx) => {
     const gagObj = room.gags[idx % room.gags.length];
     propState[pid].item = { kind: "gag", gag: gagObj, revealed: false, collected: false };
   });
+  return propState;
+}
+
+function startStandardRoom(roomId, isDaily) {
+  stopTimers();
+  const room = ROOMS.find((r) => r.id === roomId) || ROOMS[0];
+  const daily = getTodayDailyInfo();
+  const seedStr = isDaily ? ("daily-" + daily.dateKey + "-" + room.id) : ("free-" + room.id + "-" + Date.now());
+  const rng = mulberry32(hashString(seedStr));
 
   state = {
+    mode: isDaily ? "daily" : "free",
     room,
     isDaily,
     dailyDateKey: daily.dateKey,
     dailyNum: daily.dailyNum,
-    propState,
+    propState: buildRoomPropsState(room, rng),
     startedAt: Date.now(),
+    lastTickAt: Date.now(),
     elapsedSec: 0,
     lightersFound: 0,
     gagsFound: 0,
@@ -379,50 +410,146 @@ function startRoom(roomId, isDaily) {
     rng
   };
 
-  // Switch screen
   titleScreen.classList.remove("screen--active");
   resultModal.classList.add("hidden");
   finishBarEl.classList.add("hidden");
+  roomClearFlashEl.classList.add("hidden");
   gameScreen.classList.add("screen--active");
   panHintEl.style.opacity = "1";
 
+  hudModeTag.className = "mode-tag";
   hudModeTag.textContent = isDaily ? ("DAILY #" + daily.dailyNum) : "FREE PLAY";
+  hudEndlessRun.classList.add("hidden");
+  hudTimer.classList.remove("stat-chip--urgent");
   hudRoomName.textContent = room.name;
 
   renderRoomScene();
   updateHud();
   requestAnimationFrame(() => fitCameraToViewport());
+  showToast(room.introLine, "info", 3600);
 
-  showToast(room.introLine, "info", 3800);
+  tickInterval = setInterval(gameTick, 100);
+}
 
-  tickInterval = setInterval(gameTick, 250);
+function startEndlessHunt() {
+  stopTimers();
+  const rng = mulberry32(hashString("endless-" + Date.now() + "-" + Math.random()));
+  const roomOrder = shuffleWithRng(ROOMS, rng);
+  const firstRoom = roomOrder[0];
+
+  state = {
+    mode: "endless",
+    isDaily: false,
+    roomOrder,
+    roomOrderIdx: 0,
+    room: firstRoom,
+    propState: buildRoomPropsState(firstRoom, rng),
+    startedAt: Date.now(),
+    lastTickAt: Date.now(),
+    roomStartedAt: Date.now(),
+    timeLeftMs: 60000,
+    elapsedSec: 0,
+    lightersFound: 0,
+    gagsFound: 0,
+    endlessLighters: 0,
+    endlessGags: 0,
+    endlessRoomsCleared: 0,
+    endlessScore: 0,
+    hintsUsed: 0,
+    totalHintsUsed: 0,
+    gulps: 0,
+    totalGulps: 0,
+    wrongTaps: 0,
+    lastWrongAt: 0,
+    spotDiamond: false,
+    spotDiamondCount: 0,
+    nextGulpAt: firstRoom.gulpTimerSec,
+    nextFogAt: Math.max(7, firstRoom.fogIntervalSec - 5),
+    sweeping: false,
+    finished: false,
+    rng
+  };
+
+  titleScreen.classList.remove("screen--active");
+  resultModal.classList.add("hidden");
+  finishBarEl.classList.add("hidden");
+  roomClearFlashEl.classList.add("hidden");
+  gameScreen.classList.add("screen--active");
+  panHintEl.style.opacity = "1";
+
+  hudModeTag.className = "mode-tag mode-tag--endless";
+  hudModeTag.textContent = "ENDLESS · R1";
+  hudEndlessRun.classList.remove("hidden");
+  hudTimer.classList.remove("stat-chip--urgent");
+  hudRoomName.textContent = firstRoom.name;
+
+  renderRoomScene();
+  updateHud();
+  requestAnimationFrame(() => fitCameraToViewport());
+  showToast("60s Blitz! +5s per lighter, +3s per Sight Gag, +12s per room clear!", "info", 3800);
+
+  tickInterval = setInterval(gameTick, 100);
+}
+
+function advanceEndlessRoom() {
+  if (!state || state.finished || state.mode !== "endless") return;
+  state.sweeping = true;
+  state.endlessRoomsCleared += 1;
+  state.timeLeftMs += 12000;
+  state.endlessScore += 500;
+  sound.roomClear();
+  updateHud();
+
+  const nextIdx = (state.roomOrderIdx + 1) % state.roomOrder.length;
+  const nextRoom = state.roomOrder[nextIdx];
+  roomClearFlashSubEl.textContent = "+12s · +500 pts · Next up: " + nextRoom.name;
+  roomClearFlashEl.classList.remove("hidden");
+
+  sweepTimeout = setTimeout(() => {
+    if (!state || state.finished) return;
+    roomClearFlashEl.classList.add("hidden");
+    state.roomOrderIdx = nextIdx;
+    state.room = nextRoom;
+    state.propState = buildRoomPropsState(nextRoom, state.rng);
+    state.lightersFound = 0;
+    state.gagsFound = 0;
+    state.hintsUsed = 0;
+    state.gulps = 0;
+    state.spotDiamond = false;
+    state.roomStartedAt = Date.now();
+    // Slightly faster Couch Lock gulps each room cleared!
+    const fasterGulp = Math.max(9, nextRoom.gulpTimerSec - state.endlessRoomsCleared);
+    state.nextGulpAt = fasterGulp;
+    state.nextFogAt = Math.max(7, nextRoom.fogIntervalSec - 5);
+    state.sweeping = false;
+    hotboxFogEl.classList.add("hidden");
+
+    hudModeTag.textContent = "ENDLESS · R" + (state.endlessRoomsCleared + 1);
+    hudRoomName.textContent = nextRoom.name;
+    renderRoomScene();
+    updateHud();
+    requestAnimationFrame(() => fitCameraToViewport());
+    showToast("Room #" + (state.endlessRoomsCleared + 1) + ": " + nextRoom.name + "!", "info", 2200);
+  }, 900);
 }
 
 function stopTimers() {
-  if (tickInterval) {
-    clearInterval(tickInterval);
-    tickInterval = null;
-  }
-  if (toastTimeout) {
-    clearTimeout(toastTimeout);
-    toastTimeout = null;
-  }
-  if (fogHideTimeout) {
-    clearTimeout(fogHideTimeout);
-    fogHideTimeout = null;
-  }
+  if (tickInterval) { clearInterval(tickInterval); tickInterval = null; }
+  if (toastTimeout) { clearTimeout(toastTimeout); toastTimeout = null; }
+  if (fogHideTimeout) { clearTimeout(fogHideTimeout); fogHideTimeout = null; }
+  if (sweepTimeout) { clearTimeout(sweepTimeout); sweepTimeout = null; }
   hotboxFogEl.classList.add("hidden");
+  roomClearFlashEl.classList.add("hidden");
 }
 
 function renderRoomScene() {
-  const { room, propState } = state;
+  const { room } = state;
   roomBackdropEl.innerHTML = renderRoomBackdropSVG(room.id);
   roomCameosEl.innerHTML = "";
   roomPropsEl.innerHTML = "";
   roomItemsEl.innerHTML = "";
   roomFxEl.innerHTML = "";
 
-  // Render approved transparent Chiclets cameos
   room.cameos.forEach((c) => {
     const wrap = document.createElement("div");
     wrap.className = "cameo-wrap" + (c.isDiamond ? " diamond-sparkle" : "");
@@ -434,23 +561,27 @@ function renderRoomScene() {
     wrap.innerHTML = '<img src="' + c.img + '" alt="' + c.id + '" />';
     wrap.addEventListener("click", (e) => {
       e.stopPropagation();
-      if (cam.dragMoved || state.finished) return;
+      if (cam.dragMoved || state.finished || state.sweeping) return;
       if (c.isDiamond && !state.spotDiamond) {
         state.spotDiamond = true;
+        if (state.mode === "endless") {
+          state.spotDiamondCount += 1;
+          state.endlessScore += 500;
+          state.timeLeftMs += 4000;
+        }
         sound.sightGagFound();
         spawnSparkles(c.x + c.w / 2, c.y + c.h / 2, "#4cd7ff");
-        spawnFloatPop(c.x + c.w / 2, c.y + 12, "+500 Spot the Chiclet!", "mint");
-        showToast(c.quip, "info", 3400);
+        spawnFloatPop(c.x + c.w / 2, c.y + 12, state.mode === "endless" ? "+500 & +4s!" : "+500 Spot the Chiclet!", "mint");
+        showToast(c.quip, "info", 3200);
         updateHud();
       } else {
         sound.lidFlip();
-        showToast(c.quip, "info", 2800);
+        showToast(c.quip, "info", 2600);
       }
     });
     roomCameosEl.appendChild(wrap);
   });
 
-  // Render interactive props
   room.props.forEach((p) => {
     const btn = document.createElement("button");
     btn.type = "button";
@@ -465,7 +596,7 @@ function renderRoomScene() {
     btn.innerHTML = renderPropSVG(p.type, room.accent);
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
-      if (cam.dragMoved || state.finished) return;
+      if (cam.dragMoved || state.finished || state.sweeping) return;
       handlePropTap(p.id, btn);
     });
     roomPropsEl.appendChild(btn);
@@ -479,13 +610,11 @@ function handlePropTap(propId, btnEl) {
   const cx = p.x + p.w / 2;
   const cy = p.y + p.h / 2;
 
-  // If prop already opened and its item is sitting revealed, tapping prop also collects it!
   if (entry.opened && entry.item && entry.item.revealed && !entry.item.collected) {
     collectItem(propId);
     return;
   }
 
-  // Already checked & empty -> gentle reminder, no double penalty
   if (entry.opened) {
     sound.lidFlip();
     btnEl.classList.remove("prop--wrong");
@@ -498,7 +627,6 @@ function handlePropTap(propId, btnEl) {
   btnEl.classList.remove("prop--hint-pulse");
   btnEl.classList.add("prop--open");
 
-  // Play tactile action SFX
   if (p.action === "squash") sound.cushionThump();
   else if (p.action === "slide") sound.drawerSlide();
   else sound.lidFlip();
@@ -507,16 +635,16 @@ function handlePropTap(propId, btnEl) {
     entry.item.revealed = true;
     renderRevealedItem(propId);
     if (entry.item.kind === "lighter") {
-      showToast("Gleaming lighter under " + p.label + "! Tap to grab it!", "info", 2200);
+      showToast("Gleaming lighter under " + p.label + "! Tap to grab!", "info", 2000);
     } else {
-      showToast("Stuck in gum! Tap to collect " + entry.item.gag.name, "info", 2400);
+      showToast("Stuck in gum! Tap to grab " + entry.item.gag.name, "info", 2200);
     }
   } else {
-    // Empty prop -> wrong tap (-25 pts with 650ms cooldown)
     btnEl.classList.add("prop--empty-checked", "prop--wrong");
     const now = Date.now();
     if (now - state.lastWrongAt > 650) {
       state.wrongTaps += 1;
+      if (state.mode === "endless") state.endlessScore = Math.max(0, state.endlessScore - 25);
       state.lastWrongAt = now;
       sound.wrongTap();
       larryReact("sigh");
@@ -540,7 +668,7 @@ function renderRevealedItem(propId) {
   btn.innerHTML = item.kind === "lighter" ? renderLighterSVG(item.variant) : renderGagSVG(item.gag.id);
   btn.addEventListener("click", (e) => {
     e.stopPropagation();
-    if (cam.dragMoved || state.finished) return;
+    if (cam.dragMoved || state.finished || state.sweeping) return;
     collectItem(propId);
   });
   roomItemsEl.appendChild(btn);
@@ -557,35 +685,57 @@ function collectItem(propId) {
   const itemBtn = roomItemsEl.querySelector('[data-item-prop-id="' + propId + '"]');
   if (itemBtn) {
     itemBtn.classList.add("item--collected");
-    setTimeout(() => itemBtn.remove(), 400);
+    setTimeout(() => itemBtn.remove(), 440);
   }
 
   if (entry.item.kind === "lighter") {
     state.lightersFound += 1;
-    sound.lighterFound(state.lightersFound);
-    larryReact("pop");
-    spawnSparkles(cx, cy, "#ffbe3b");
-    spawnFloatPop(cx, cy - 16, "+1,000 Lighter!", "good");
-    const reactions = [
-      "Larry: 'One down. 3,999 still missing.'",
-      "Larry: 'Two found. The couch is definitely sweating.'",
-      "Larry: 'All three! Found 3 of 4,000.'"
-    ];
-    showToast(reactions[Math.min(2, state.lightersFound - 1)], "info", 2800);
+    addLifetimeLighter();
+    if (state.mode === "endless") {
+      state.endlessLighters += 1;
+      state.endlessScore += 1000;
+      state.timeLeftMs += 5000;
+      sound.lighterFound(state.endlessLighters);
+      larryReact("pop");
+      spawnSparkles(cx, cy, "#ffbe3b");
+      spawnFloatPop(cx, cy - 16, "+1,000 · +5s!", "good");
+      showToast("Lighter #" + state.endlessLighters + " grabbed! (+5s)", "info", 1800);
+    } else {
+      sound.lighterFound(state.lightersFound);
+      larryReact("pop");
+      spawnSparkles(cx, cy, "#ffbe3b");
+      spawnFloatPop(cx, cy - 16, "+1,000 Lighter!", "good");
+      const reactions = [
+        "Larry: 'One down. 3,999 still missing.'",
+        "Larry: 'Two found. The couch is definitely sweating.'",
+        "Larry: 'All three! Found 3 of 4,000.'"
+      ];
+      showToast(reactions[Math.min(2, state.lightersFound - 1)], "info", 2600);
+    }
   } else {
     state.gagsFound += 1;
     sound.sightGagFound();
     spawnSparkles(cx, cy, "#ff6bd6");
-    spawnFloatPop(cx, cy - 16, "+300 Stuck in Gum!", "gag");
-    showToast("Bonus Sight Gag: " + entry.item.gag.name + "!", "info", 2800);
+    if (state.mode === "endless") {
+      state.endlessGags += 1;
+      state.endlessScore += 300;
+      state.timeLeftMs += 3000;
+      spawnFloatPop(cx, cy - 16, "+300 · +3s!", "gag");
+      showToast("Sight Gag: " + entry.item.gag.name + " (+3s)!", "info", 2200);
+    } else {
+      spawnFloatPop(cx, cy - 16, "+300 Stuck in Gum!", "gag");
+      showToast("Bonus Sight Gag: " + entry.item.gag.name + "!", "info", 2600);
+    }
   }
 
   updateHud();
 
-  // Check completion
+  // Completion check
   if (state.lightersFound >= 3) {
-    if (state.gagsFound >= 3) {
-      setTimeout(() => finishRun(), 650);
+    if (state.mode === "endless") {
+      advanceEndlessRoom();
+    } else if (state.gagsFound >= 3) {
+      setTimeout(() => finishRun(), 600);
     } else {
       finishBarSubEl.textContent = (3 - state.gagsFound) + " bonus Sight Gag" + (3 - state.gagsFound === 1 ? "" : "s") + " still stuck in gum — or wrap up now!";
       finishBarEl.classList.remove("hidden");
@@ -593,19 +743,44 @@ function collectItem(propId) {
   }
 }
 
-// ==================== TIMED TWISTS: COUCH LOCK GULP & HOTBOX GHOST FOG ====================
+// ==================== TIMERS & TWISTS ====================
 function gameTick() {
   if (!state || state.finished) return;
-  state.elapsedSec = Math.floor((Date.now() - state.startedAt) / 1000);
+  const now = Date.now();
+  const dt = now - state.lastTickAt;
+  state.lastTickAt = now;
+
+  if (state.mode === "endless") {
+    if (!state.sweeping) {
+      state.timeLeftMs = Math.max(0, state.timeLeftMs - dt);
+      const roomElapsed = Math.floor((now - state.roomStartedAt) / 1000);
+      if (state.gulps < 2 && state.lightersFound < 3 && roomElapsed >= state.nextGulpAt) {
+        triggerCouchGulp();
+        const fasterGulp = Math.max(9, state.room.gulpTimerSec - state.endlessRoomsCleared);
+        state.nextGulpAt = roomElapsed + fasterGulp;
+      }
+      if (roomElapsed >= state.nextFogAt) {
+        triggerHotboxFog();
+        state.nextFogAt = roomElapsed + state.room.fogIntervalSec;
+      }
+    }
+    const secLeft = state.timeLeftMs / 1000;
+    hudTimer.textContent = secLeft.toFixed(1) + "s";
+    hudTimer.classList.toggle("stat-chip--urgent", secLeft <= 12 && secLeft > 0);
+    if (state.timeLeftMs <= 0) {
+      finishRun();
+    }
+    return;
+  }
+
+  // Standard Daily / Free Play
+  state.elapsedSec = Math.floor((now - state.startedAt) / 1000);
   hudTimer.textContent = formatTime(state.elapsedSec + state.hintsUsed * 5);
 
-  // Couch Lock's Cushion Gulp (max 2 per room, only if an unfound, unrevealed lighter exists)
   if (state.gulps < 2 && state.lightersFound < 3 && state.elapsedSec >= state.nextGulpAt) {
     triggerCouchGulp();
     state.nextGulpAt = state.elapsedSec + state.room.gulpTimerSec;
   }
-
-  // Hotbox Ghost Fog
   if (state.elapsedSec >= state.nextFogAt) {
     triggerHotboxFog();
     state.nextFogAt = state.elapsedSec + state.room.fogIntervalSec;
@@ -614,23 +789,23 @@ function gameTick() {
 
 function triggerCouchGulp() {
   const entries = Object.values(state.propState);
-  // Find an unfound, NOT-yet-revealed lighter
   const hiddenLighters = entries.filter((e) => e.item && e.item.kind === "lighter" && !e.item.collected && !e.item.revealed);
-  // Find an unopened empty prop to relocate it into
   const emptyUnopened = entries.filter((e) => !e.opened && !e.item);
   if (hiddenLighters.length === 0 || emptyUnopened.length === 0) return;
 
   const fromEntry = hiddenLighters[Math.floor(state.rng() * hiddenLighters.length)];
   const toEntry = emptyUnopened[Math.floor(state.rng() * emptyUnopened.length)];
 
-  // Move lighter
   toEntry.item = fromEntry.item;
   fromEntry.item = null;
   state.gulps += 1;
+  if (state.mode === "endless") {
+    state.totalGulps += 1;
+    state.endlessScore = Math.max(0, state.endlessScore - 100);
+  }
   sound.couchGulp();
   updateHud();
 
-  // Animate Couch Lock cameo chomping
   const couchEl = roomCameosEl.querySelector('[data-cameo-id="couch_lock"]');
   if (couchEl) {
     couchEl.classList.remove("couch-gulping");
@@ -638,7 +813,6 @@ function triggerCouchGulp() {
     couchEl.classList.add("couch-gulping");
   }
 
-  // Draw glowing amber trail arc from old prop to new prop!
   const x1 = fromEntry.prop.x + fromEntry.prop.w / 2;
   const y1 = fromEntry.prop.y + fromEntry.prop.h / 2;
   const x2 = toEntry.prop.x + toEntry.prop.w / 2;
@@ -652,7 +826,7 @@ function triggerCouchGulp() {
   roomFxEl.appendChild(svgWrap);
   setTimeout(() => svgWrap.remove(), 2200);
 
-  showToast("Couch Lock gulped a lighter (-100 pts) and moved it! Follow the amber trail!", "gulp", 3800);
+  showToast("Couch Lock gulped a lighter (-100 pts) and moved it! Follow the amber trail!", "gulp", 3600);
 }
 
 function triggerHotboxFog() {
@@ -675,15 +849,20 @@ function triggerHotboxFog() {
 
 // ==================== TINFOIL HAT NAPKIN HINTS ====================
 function useNapkinHint() {
-  if (!state || state.finished || state.hintsUsed >= 3) return;
+  if (!state || state.finished || state.sweeping || state.hintsUsed >= 3) return;
   const entries = Object.values(state.propState);
   const target = entries.find((e) => e.item && e.item.kind === "lighter" && !e.item.collected);
   if (!target) {
-    showToast("You already found all 3 lighters! Tap 'See Results' below.", "info", 2400);
+    showToast("All 3 lighters in this room are already found!", "info", 2200);
     return;
   }
 
   state.hintsUsed += 1;
+  if (state.mode === "endless") {
+    state.totalHintsUsed += 1;
+    state.endlessScore = Math.max(0, state.endlessScore - 150);
+    state.timeLeftMs = Math.max(1000, state.timeLeftMs - 5000);
+  }
   sound.hintRustle();
   updateHud();
 
@@ -695,11 +874,12 @@ function useNapkinHint() {
     setTimeout(() => btnEl.classList.remove("prop--hint-pulse"), 3800);
   }
 
-  showToast(target.prop.hint + " (-150 pts, +5s)", "napkin", 4600);
+  const penText = state.mode === "endless" ? " (-150 pts, -5s)" : " (-150 pts, +5s)";
+  showToast(target.prop.hint + penText, "napkin", 4400);
 }
 
 // ==================== SCORE & END SCREEN ====================
-function calculateScore() {
+function calculateStandardScore() {
   const recordedTime = state.elapsedSec + state.hintsUsed * 5;
   const lighterPts = state.lightersFound * 1000;
   const gagPts = state.gagsFound * 300;
@@ -712,20 +892,19 @@ function calculateScore() {
   return { recordedTime, lighterPts, gagPts, timeBonus, spotBonus, hintPen, gulpPen, wrongPen, total };
 }
 
-function getVerdict(recordedTime) {
-  if (state.lightersFound < 3) {
-    return { title: "The couch won this round", quip: 'Mtn Dank: "Better luck next cushion."' };
-  }
-  if (state.hintsUsed === 0 && recordedTime <= 35) {
-    return { title: "Barely toasted, saw everything", quip: 'Mtn Dank: "Suspiciously sharp eyes for Block 420."' };
-  }
-  if (state.hintsUsed <= 1 && recordedTime <= 55) {
-    return { title: "Sharp eyes", quip: 'Mtn Dank: "Three down. 3,997 still unaccounted for."' };
-  }
-  if (recordedTime <= 75) {
-    return { title: "Pleasantly distracted", quip: 'Mtn Dank: "Got them all, eventually. Respect."' };
-  }
+function getStandardVerdict(recordedTime) {
+  if (state.lightersFound < 3) return { title: "The couch won this round", quip: 'Mtn Dank: "Better luck next cushion."' };
+  if (state.hintsUsed === 0 && recordedTime <= 35) return { title: "Barely toasted, saw everything", quip: 'Mtn Dank: "Suspiciously sharp eyes for Block 420."' };
+  if (state.hintsUsed <= 1 && recordedTime <= 55) return { title: "Sharp eyes", quip: 'Mtn Dank: "Three down. 3,997 still unaccounted for."' };
+  if (recordedTime <= 75) return { title: "Pleasantly distracted", quip: 'Mtn Dank: "Got them all, eventually. Respect."' };
   return { title: "Couch-adjacent", quip: 'Mtn Dank: "Took your time, but the couch did not keep them."' };
+}
+
+function getEndlessVerdict(lighters) {
+  if (lighters >= 18) return { title: "Block 420 Lighter Legend", quip: 'Mtn Dank: "The couch is filing a formal complaint."' };
+  if (lighters >= 12) return { title: "Cushion Conqueror", quip: 'Mtn Dank: "Larry might actually get all 4,000 back at this rate."' };
+  if (lighters >= 6) return { title: "Solid Midnight Sweep", quip: 'Mtn Dank: "Respectable haul before the timer ran dry."' };
+  return { title: "Couch-Adjacent Blitz", quip: 'Mtn Dank: "Warm-up round. The cushions are still winning."' };
 }
 
 function finishRun() {
@@ -735,11 +914,50 @@ function finishRun() {
   finishBarEl.classList.add("hidden");
   sound.victoryFanfare();
 
-  const sc = calculateScore();
-  const verdict = getVerdict(sc.recordedTime);
-
-  // Update localStorage streak & room best
   progress = loadProgress();
+
+  if (state.mode === "endless") {
+    const isNewBest = state.endlessLighters > (progress.endlessBestLighters || 0);
+    if (isNewBest) progress.endlessBestLighters = state.endlessLighters;
+    if (state.endlessScore > (progress.endlessBestScore || 0)) progress.endlessBestScore = state.endlessScore;
+    saveProgress(progress);
+
+    const roomsVisited = state.endlessRoomsCleared + 1;
+    const verdict = getEndlessVerdict(state.endlessLighters);
+    lastShareText = [
+      "Lost Lighter Larry · Endless Hunt",
+      "Found " + state.endlessLighters + " lighters across " + roomsVisited + " Block 420 rooms! 🔥",
+      "Rooms cleared: " + state.endlessRoomsCleared + " | Sight Gags: " + state.endlessGags + " 🍬",
+      "Score: " + state.endlessScore.toLocaleString() + " | Lifetime: " + progress.lifetimeLighters.toLocaleString() + " / 4,000",
+      "How many can you grab before the couch eats them?",
+      "stonedchiclets.xyz"
+    ].join("\n");
+
+    resultRoomTag.textContent = "ENDLESS LIGHTER HUNT" + (isNewBest ? " · NEW BEST!" : "");
+    resultTitle.textContent = verdict.title;
+    resultQuip.textContent = verdict.quip;
+    resultFoundCounter.textContent = state.endlessLighters + " Lighters Found";
+    resultTimeText.textContent = state.endlessRoomsCleared + " Rooms Cleared";
+    resultScoreText.textContent = state.endlessScore.toLocaleString() + " pts";
+    sharePreviewEl.textContent = lastShareText;
+
+    const rows = [
+      '<div class="score-row"><span>Run Lighters Found (' + state.endlessLighters + ')</span><strong>+' + (state.endlessLighters * 1000).toLocaleString() + '</strong></div>',
+      '<div class="score-row score-row--bonus"><span>Rooms Cleared Bonus (' + state.endlessRoomsCleared + ')</span><strong>+' + (state.endlessRoomsCleared * 500).toLocaleString() + '</strong></div>',
+      '<div class="score-row"><span>Sight Gags Stuck in Gum (' + state.endlessGags + ')</span><strong>+' + (state.endlessGags * 300).toLocaleString() + '</strong></div>',
+      '<div class="score-row score-row--bonus"><span>Endless Best Lighters</span><strong>' + progress.endlessBestLighters + '</strong></div>',
+      '<div class="score-row"><span>Lifetime 4,000 Progress</span><strong>' + progress.lifetimeLighters.toLocaleString() + ' / 4,000</strong></div>'
+    ];
+    scoreBreakdownEl.innerHTML = rows.join("");
+    btnNextRoom.textContent = "Today's Daily →";
+    resultModal.classList.remove("hidden");
+    return;
+  }
+
+  // Standard Daily / Free Play end screen
+  const sc = calculateStandardScore();
+  const verdict = getStandardVerdict(sc.recordedTime);
+
   if (!progress.bestByRoom[state.room.id] || sc.total > progress.bestByRoom[state.room.id]) {
     progress.bestByRoom[state.room.id] = sc.total;
   }
@@ -753,7 +971,6 @@ function finishRun() {
   }
   saveProgress(progress);
 
-  // Build spoiler-free X share card
   const fireRow = "🔥".repeat(state.lightersFound) + "⬜".repeat(3 - state.lightersFound);
   const gumRow = "🍬".repeat(state.gagsFound) + "⬜".repeat(3 - state.gagsFound);
   const headerLine = state.isDaily
@@ -781,33 +998,34 @@ function finishRun() {
     '<div class="score-row"><span>Sight Gags Stuck in Gum (' + state.gagsFound + '/3)</span><strong>+' + sc.gagPts.toLocaleString() + '</strong></div>',
     '<div class="score-row score-row--bonus"><span>Time Bonus (under 90s par)</span><strong>+' + sc.timeBonus.toLocaleString() + '</strong></div>'
   ];
-  if (sc.spotBonus > 0) {
-    rows.push('<div class="score-row score-row--bonus"><span>Spot the Chiclet (Diamond #50)</span><strong>+' + sc.spotBonus + '</strong></div>');
-  }
-  if (sc.hintPen > 0) {
-    rows.push('<div class="score-row score-row--neg"><span>Tinfoil Hat Hints (' + state.hintsUsed + ')</span><strong>−' + sc.hintPen + '</strong></div>');
-  }
-  if (sc.gulpPen > 0) {
-    rows.push('<div class="score-row score-row--neg"><span>Couch Lock Gulps (' + state.gulps + ')</span><strong>−' + sc.gulpPen + '</strong></div>');
-  }
-  if (sc.wrongPen > 0) {
-    rows.push('<div class="score-row score-row--neg"><span>Empty Prop Taps (' + state.wrongTaps + ')</span><strong>−' + sc.wrongPen + '</strong></div>');
-  }
+  if (sc.spotBonus > 0) rows.push('<div class="score-row score-row--bonus"><span>Spot the Chiclet (Diamond #50)</span><strong>+' + sc.spotBonus + '</strong></div>');
+  if (sc.hintPen > 0) rows.push('<div class="score-row score-row--neg"><span>Tinfoil Hat Hints (' + state.hintsUsed + ')</span><strong>−' + sc.hintPen + '</strong></div>');
+  if (sc.gulpPen > 0) rows.push('<div class="score-row score-row--neg"><span>Couch Lock Gulps (' + state.gulps + ')</span><strong>−' + sc.gulpPen + '</strong></div>');
+  if (sc.wrongPen > 0) rows.push('<div class="score-row score-row--neg"><span>Empty Prop Taps (' + state.wrongTaps + ')</span><strong>−' + sc.wrongPen + '</strong></div>');
+  rows.push('<div class="score-row"><span>Lifetime 4,000 Progress</span><strong>' + progress.lifetimeLighters.toLocaleString() + ' / 4,000</strong></div>');
   scoreBreakdownEl.innerHTML = rows.join("");
 
+  btnNextRoom.textContent = "Next Room →";
   resultModal.classList.remove("hidden");
 }
 
 // ==================== HUD & VISUAL FX HELPERS ====================
 function updateHud() {
   if (!state) return;
-  const sc = calculateScore();
-  hudScore.textContent = sc.total.toLocaleString() + " pts";
-  hudGulps.textContent = "Gulps: " + state.gulps + "/2";
-  hudTimer.textContent = formatTime(sc.recordedTime);
+  if (state.mode === "endless") {
+    hudScore.textContent = state.endlessScore.toLocaleString() + " pts";
+    hudEndlessRun.textContent = "Run: " + state.endlessLighters + " 🔥";
+    hudGulps.textContent = "Gulps: " + state.gulps + "/2";
+    hudTimer.textContent = (state.timeLeftMs / 1000).toFixed(1) + "s";
+  } else {
+    const sc = calculateStandardScore();
+    hudScore.textContent = sc.total.toLocaleString() + " pts";
+    hudGulps.textContent = "Gulps: " + state.gulps + "/2";
+    hudTimer.textContent = formatTime(sc.recordedTime);
+  }
 
   const left = 3 - state.hintsUsed;
-  hintCountEl.textContent = left + " left · -150";
+  hintCountEl.textContent = left + (state.mode === "endless" ? " left · -5s" : " left · -150");
   btnHint.disabled = left <= 0 || state.lightersFound >= 3;
 
   lighterSlotsEl.innerHTML = "";
@@ -844,15 +1062,15 @@ function spawnFloatPop(x, y, text, variant) {
   el.style.top = y + "px";
   el.textContent = text;
   roomFxEl.appendChild(el);
-  setTimeout(() => el.remove(), 1100);
+  setTimeout(() => el.remove(), 1150);
 }
 
 function spawnSparkles(x, y, color) {
-  for (let i = 0; i < 10; i++) {
+  for (let i = 0; i < 12; i++) {
     const dot = document.createElement("span");
     dot.className = "sparkle-dot";
-    const angle = (Math.PI * 2 * i) / 10 + Math.random() * 0.4;
-    const dist = 26 + Math.random() * 34;
+    const angle = (Math.PI * 2 * i) / 12 + Math.random() * 0.35;
+    const dist = 28 + Math.random() * 38;
     dot.style.left = x + "px";
     dot.style.top = y + "px";
     dot.style.background = color;
@@ -860,7 +1078,7 @@ function spawnSparkles(x, y, color) {
     dot.style.setProperty("--dx", (Math.cos(angle) * dist).toFixed(1) + "px");
     dot.style.setProperty("--dy", (Math.sin(angle) * dist).toFixed(1) + "px");
     roomFxEl.appendChild(dot);
-    setTimeout(() => dot.remove(), 620);
+    setTimeout(() => dot.remove(), 650);
   }
 }
 
@@ -891,7 +1109,12 @@ function goHome() {
 btnPlayDaily.addEventListener("click", () => {
   sound.unlock();
   const daily = getTodayDailyInfo();
-  startRoom(daily.room.id, true);
+  startStandardRoom(daily.room.id, true);
+});
+
+btnPlayEndless.addEventListener("click", () => {
+  sound.unlock();
+  startEndlessHunt();
 });
 
 btnTitleMute.addEventListener("click", () => {
@@ -937,14 +1160,20 @@ btnCopyResult.addEventListener("click", async () => {
 
 btnReplay.addEventListener("click", () => {
   if (!state) return;
-  startRoom(state.room.id, state.isDaily);
+  if (state.mode === "endless") startEndlessHunt();
+  else startStandardRoom(state.room.id, state.isDaily);
 });
 
 btnNextRoom.addEventListener("click", () => {
   if (!state) return;
-  const idx = ROOMS.findIndex((r) => r.id === state.room.id);
-  const next = ROOMS[(idx + 1) % ROOMS.length];
-  startRoom(next.id, false);
+  if (state.mode === "endless") {
+    const daily = getTodayDailyInfo();
+    startStandardRoom(daily.room.id, true);
+  } else {
+    const idx = ROOMS.findIndex((r) => r.id === state.room.id);
+    const next = ROOMS[(idx + 1) % ROOMS.length];
+    startStandardRoom(next.id, false);
+  }
 });
 
 btnResultHome.addEventListener("click", goHome);
