@@ -1925,3 +1925,104 @@ h1, h2, h3, .game-title, .btn, .daily-badge, .endless-badge, .hud-room__name, .r
   .room-card { padding-bottom: 26px; }
   .room-card__play { padding: 2px 8px 2px 6px; font-size: 10.5px; bottom: 6px; }
 }
+
+/* ==================== FAQ BUTTON & MODAL ==================== */
+.faq-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(76, 215, 255, 0.55);
+  background: linear-gradient(145deg, rgba(35, 76, 114, 0.85), rgba(20, 32, 66, 0.92));
+  color: var(--neon-cyan);
+  font-family: "Fredoka", sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 0 14px rgba(76, 215, 255, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.faq-btn:active { transform: scale(0.94); }
+
+.faq-card {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 460px;
+  max-height: calc(100dvh - 28px - var(--safe-top) - var(--safe-bottom));
+  border-radius: var(--radius-lg);
+  padding: 14px 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.faq-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.faq-larry {
+  width: 54px;
+  height: 54px;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.5));
+}
+
+.faq-title {
+  margin: 2px 0 0;
+  font-family: "Fredoka", sans-serif;
+  font-size: 22px;
+  line-height: 1.1;
+}
+
+.faq-close-x { margin-left: auto; }
+
+.faq-body {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-right: 2px;
+  min-height: 0;
+}
+
+.faq-item {
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(13, 10, 31, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.faq-item h3 {
+  margin: 0 0 4px;
+  font-family: "Fredoka", sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--neon-amber);
+}
+
+.faq-item p {
+  margin: 0 0 4px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #d9d4f2;
+}
+
+.faq-item p:last-child { margin-bottom: 0; }
+.faq-item strong { color: #fff; }
+
+.faq-close { width: 100%; flex-shrink: 0; }
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .faq-btn { width: 36px; height: 36px; font-size: 17px; }
+  .faq-modal { padding: 8px 14px; }
+  .faq-card { max-width: 720px; max-height: calc(100dvh - 16px); padding: 10px 12px; gap: 8px; }
+  .faq-larry { width: 42px; height: 42px; }
+  .faq-title { font-size: 19px; }
+  .faq-body { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-content: start; }
+  .faq-close { min-height: 42px; }
+}

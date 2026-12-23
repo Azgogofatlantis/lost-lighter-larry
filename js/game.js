@@ -1232,3 +1232,13 @@ window.addEventListener("resize", () => {
   }
 });
 syncRotateIntro();
+
+// ==================== FAQ / HOW TO PLAY ====================
+const faqModalEl = document.getElementById("faq-modal");
+function openFaq() { faqModalEl.classList.remove("hidden"); }
+function closeFaq() { faqModalEl.classList.add("hidden"); }
+document.getElementById("btn-faq").addEventListener("click", openFaq);
+document.getElementById("btn-faq-close").addEventListener("click", closeFaq);
+document.getElementById("btn-faq-close-x").addEventListener("click", closeFaq);
+document.getElementById("faq-backdrop").addEventListener("click", closeFaq);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeFaq(); });
