@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#140f2d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Lost Lighter Larry" />
+  <meta name="description" content="Daily hidden-object game from Stoned Chiclets Block 420. Find 3 of Larry's 4,000 lost lighters before Couch Lock swallows them." />
+  <title>Lost Lighter Larry: The Couch Is Eating Them — Stoned Chiclets</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="assets/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Ambient floating sugar-crystal backdrop -->
+    <div class="ambient-bg" aria-hidden="true"></div>
+
+    <!-- ==================== TITLE SCREEN ==================== -->
+    <section id="title-screen" class="screen screen--active" aria-label="Title screen">
+      <div class="title-card glass-panel">
+        <div class="brand-pill">
+          <span class="brand-dot"></span>
+          <span>STONED CHICLETS · BLOCK 420</span>
+        </div>
+
+        <div class="title-hero">
+          <div class="hero-sprites">
+            <img src="assets/couch_lock.webp" alt="Couch Lock" class="hero-sprite hero-sprite--couch" />
+            <img src="assets/lost_lighter_larry.webp" alt="Lost Lighter Larry" class="hero-sprite hero-sprite--larry" />
+            <img src="assets/hotbox_ghost.webp" alt="Hotbox Ghost" class="hero-sprite hero-sprite--ghost" />
+          </div>
+          <h1 class="game-title">Lost Lighter Larry</h1>
+          <p class="game-subtitle">The Couch Is Eating Them</p>
+          <p class="lore-quote">"Has lost 4,000 lighters, found 3, and is pretty sure the couch is eating the rest."</p>
+        </div>
+
+        <div class="daily-banner glass-subpanel">
+          <div class="daily-banner__meta">
+            <span id="daily-badge" class="daily-badge">DAILY #1</span>
+            <span id="streak-pill" class="streak-pill">Streak: 0</span>
+          </div>
+          <div id="daily-room-name" class="daily-room-name">Block 420 Living Room</div>
+          <div id="daily-status-note" class="daily-status-note">Same room for everyone today · Resets at midnight AT</div>
+          <button id="btn-play-daily" class="btn btn--primary btn--lg" type="button">
+            <span class="btn-spark"></span>
+            <span>Play Today's Daily Room</span>
+          </button>
+        </div>
+
+        <div class="room-picker-section">
+          <div class="section-header">
+            <h2>All 6 Block 420 Crew Rooms</h2>
+            <span class="section-hint">Tap any room to play now</span>
+          </div>
+          <div id="room-grid" class="room-grid" role="list"></div>
+        </div>
+
+        <div class="how-to-strip glass-subpanel">
+          <div class="how-item">
+            <strong>1. Tap Props</strong>
+            <span>Squash cushions, lift pizza lids &amp; slide drawers</span>
+          </div>
+          <div class="how-item">
+            <strong>2. Grab 3 Lighters</strong>
+            <span>Plus 3 bonus Sight Gags stuck in gum</span>
+          </div>
+          <div class="how-item">
+            <strong>3. Beat Couch Lock</strong>
+            <span>Don't stall or he'll gulp &amp; move a lighter</span>
+          </div>
+        </div>
+
+        <footer class="title-footer">
+          <a href="https://stonedchiclets.xyz" target="_blank" rel="noopener noreferrer">stonedchiclets.xyz</a>
+          <span>·</span>
+          <button id="btn-title-mute" class="link-btn" type="button">Sound: ON</button>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ==================== GAME SCREEN ==================== -->
+    <section id="game-screen" class="screen" aria-label="Game screen">
+      <header class="hud glass-panel">
+        <div class="hud-top">
+          <button id="btn-back" class="icon-btn" type="button" aria-label="Back to rooms" title="Back to rooms">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+
+          <div class="hud-room">
+            <div class="hud-room__title-row">
+              <span id="hud-mode-tag" class="mode-tag">DAILY</span>
+              <h2 id="hud-room-name" class="hud-room__name">Block 420 Living Room</h2>
+            </div>
+            <div class="hud-stats">
+              <span id="hud-timer" class="stat-chip">00:00</span>
+              <span id="hud-score" class="stat-chip stat-chip--gold">0 pts</span>
+              <span id="hud-gulps" class="stat-chip stat-chip--warn" title="Couch Lock gulps">Gulps: 0/2</span>
+            </div>
+          </div>
+
+          <div class="hud-actions">
+            <button id="btn-mute" class="icon-btn" type="button" aria-label="Toggle sound" title="Toggle sound">
+              <svg id="icon-sound-on" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+              <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="hud-bottom">
+          <div class="larry-hud">
+            <img id="hud-larry-img" src="assets/lost_lighter_larry.webp" alt="Lost Lighter Larry" class="hud-larry-img" />
+            <div class="slots-group">
+              <div class="slot-row" aria-label="Lighters found">
+                <span class="slot-label">LIGHTERS</span>
+                <div id="lighter-slots" class="slots-track"></div>
+              </div>
+              <div class="slot-row" aria-label="Bonus Sight Gags found">
+                <span class="slot-label">STUCK IN GUM</span>
+                <div id="gag-slots" class="slots-track"></div>
+              </div>
+            </div>
+          </div>
+
+          <button id="btn-hint" class="btn-hint" type="button" title="Tinfoil Hat Conspiracy Napkin Hint (-150 pts, +5s)">
+            <span class="btn-hint__top">Napkin Hint</span>
+            <span id="hint-count" class="btn-hint__sub">3 left · -150</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Room viewport (pan & pinch-zoomable) -->
+      <main id="stage-viewport" class="stage-viewport" aria-label="Interactive cluttered room">
+        <div id="stage-world" class="stage-world">
+          <div id="room-backdrop" class="room-backdrop"></div>
+          <div id="room-cameos" class="room-cameos"></div>
+          <div id="room-props" class="room-props"></div>
+          <div id="room-items" class="room-items"></div>
+          <div id="room-fx" class="room-fx"></div>
+          <div id="hotbox-fog" class="hotbox-fog hidden" role="button" tabindex="0" aria-label="Tap to fan away Hotbox Ghost fog">
+            <div class="fog-cloud fog-cloud--a"></div>
+            <div class="fog-cloud fog-cloud--b"></div>
+            <img src="assets/hotbox_ghost.webp" alt="Hotbox Ghost" class="fog-ghost" />
+            <span class="fog-tip">Tap to fan!</span>
+          </div>
+        </div>
+
+        <!-- Floating pan/zoom helper pill -->
+        <div class="stage-controls">
+          <button id="btn-zoom-out" class="stage-ctrl-btn" type="button" aria-label="Zoom out">−</button>
+          <button id="btn-zoom-reset" class="stage-ctrl-btn stage-ctrl-btn--text" type="button">Fit</button>
+          <button id="btn-zoom-in" class="stage-ctrl-btn" type="button" aria-label="Zoom in">+</button>
+        </div>
+
+        <div id="pan-hint" class="pan-hint">Drag to pan room · Tap props to search</div>
+
+        <!-- Deadpan toast / Couch Lock / Tinfoil Hat Napkin overlay -->
+        <div id="toast-banner" class="toast-banner hidden" role="status" aria-live="polite"></div>
+      </main>
+
+      <!-- Bottom action bar (lets player finish early if they already found all 3 lighters or want to keep hunting Sight Gags) -->
+      <div id="finish-bar" class="finish-bar hidden">
+        <div class="finish-bar__text">
+          <strong>All 3 lighters found!</strong>
+          <span id="finish-bar-sub">Grab leftover Sight Gags or wrap up now</span>
+        </div>
+        <button id="btn-finish-now" class="btn btn--primary btn--sm" type="button">See Results</button>
+      </div>
+    </section>
+
+    <!-- ==================== END SCREEN MODAL ==================== -->
+    <div id="result-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="result-title">
+      <div class="modal-backdrop"></div>
+      <div class="result-card glass-panel">
+        <div class="result-header">
+          <img src="assets/mtn_dank.webp" alt="Mtn Dank" class="result-narrator" />
+          <div class="result-header__text">
+            <span id="result-room-tag" class="result-room-tag">DAILY #1 · BLOCK 420 LIVING ROOM</span>
+            <h2 id="result-title" class="result-verdict">Sharp eyes</h2>
+            <p id="result-quip" class="result-quip">Mtn Dank: "Three down. 3,997 still unaccounted for."</p>
+          </div>
+        </div>
+
+        <div class="result-counter-pill">
+          <span id="result-found-counter">Found 3 of 4,000</span>
+          <span class="pill-sep">·</span>
+          <span id="result-time-text">42s</span>
+          <span class="pill-sep">·</span>
+          <span id="result-score-text">3,450 pts</span>
+        </div>
+
+        <div id="share-preview" class="share-preview glass-subpanel" aria-label="Spoiler-free share card"></div>
+
+        <div id="score-breakdown" class="score-breakdown"></div>
+
+        <div class="result-actions">
+          <button id="btn-share-x" class="btn btn--x" type="button">
+            <span>Share on X</span>
+          </button>
+          <button id="btn-copy-result" class="btn btn--secondary" type="button">
+            <span>Copy Result</span>
+          </button>
+        </div>
+
+        <div class="result-nav">
+          <button id="btn-replay" class="btn btn--ghost" type="button">Play Again</button>
+          <button id="btn-next-room" class="btn btn--primary" type="button">Next Room →</button>
+        </div>
+
+        <button id="btn-result-home" class="link-btn result-home-link" type="button">Back to All 6 Rooms</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/game.js"></script>
+</body>
+</html>
