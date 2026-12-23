@@ -35,6 +35,27 @@ html, body {
   font-family: "Nunito", -apple-system, BlinkMacSystemFont, sans-serif;
   overflow: hidden;
   overscroll-behavior: none;
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+button, a, .prop-btn, .room-stage, .item-collect, .cameo-wrap, .icon-btn, .btn, .link-btn {
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* The room stage keeps full gesture control for drag-pan & pinch-zoom */
+.stage-viewport, .stage-viewport .prop-btn, .stage-viewport .item-collect, .stage-viewport .cameo-wrap {
+  touch-action: none;
+}
+
+img {
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
 }
 
 h1, h2, h3, .game-title, .btn, .daily-badge, .endless-badge, .hud-room__name, .result-verdict, .endless-title {
@@ -1510,4 +1531,307 @@ h1, h2, h3, .game-title, .btn, .daily-badge, .endless-badge, .hud-room__name, .r
   .modes-stack { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .room-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .hud { padding: 10px 18px; }
+}
+
+/* ==================== FLIP SIDEWAYS INTRO ==================== */
+.rotate-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(18px + var(--safe-top)) 18px calc(18px + var(--safe-bottom));
+  background:
+    radial-gradient(circle at 50% 30%, rgba(255, 107, 214, 0.22), transparent 55%),
+    radial-gradient(circle at 20% 85%, rgba(74, 245, 184, 0.18), transparent 50%),
+    rgba(8, 6, 20, 0.92);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  animation: rotateFadeIn 0.35s ease;
+}
+
+.rotate-card {
+  width: 100%;
+  max-width: 360px;
+  border-radius: 26px;
+  padding: 22px 20px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.rotate-stage {
+  position: relative;
+  width: 250px;
+  height: 190px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rotate-phone {
+  position: relative;
+  width: 78px;
+  height: 146px;
+  border-radius: 18px;
+  background: linear-gradient(160deg, #3a3170, #1a1440);
+  border: 3px solid rgba(255, 255, 255, 0.55);
+  box-shadow: 0 16px 30px rgba(0, 0, 0, 0.55), 0 0 26px rgba(255, 190, 59, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  animation: phoneTilt 3.2s cubic-bezier(0.45, 0, 0.2, 1) infinite;
+}
+
+.rotate-phone__notch {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 26px;
+  height: 6px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.rotate-phone__screen {
+  position: absolute;
+  inset: 7px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #2a1d52 0%, #2a1d52 58%, #221833 58%);
+}
+
+.rotate-phone__couch {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 52%;
+  height: 30px;
+  border-radius: 9px;
+  background: linear-gradient(180deg, #f3be48, #b57410);
+  border: 2px solid #472b04;
+}
+
+.rotate-phone__cushion {
+  position: absolute;
+  top: 56%;
+  width: 15px;
+  height: 12px;
+  border-radius: 5px;
+  background: #ffdc73;
+  border: 1.5px solid #7d4c08;
+}
+.rotate-phone__cushion--a { left: 11px; }
+.rotate-phone__cushion--b { left: 29px; }
+.rotate-phone__cushion--c { left: 47px; }
+
+.rotate-larry {
+  position: absolute;
+  right: 6px;
+  bottom: 4px;
+  width: 92px;
+  height: 92px;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.55));
+  animation: floatBob 3s ease-in-out infinite;
+}
+
+.rotate-arrow {
+  position: absolute;
+  left: 4px;
+  top: 6px;
+  filter: drop-shadow(0 0 10px rgba(74, 245, 184, 0.6));
+  animation: arrowSpin 3.2s ease-in-out infinite;
+}
+
+.rotate-title {
+  margin: 0;
+  font-family: "Fredoka", sans-serif;
+  font-size: 30px;
+  line-height: 1.05;
+  background: linear-gradient(180deg, #ffffff 0%, #ffe69e 58%, #ffbe3b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.rotate-quip {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text-muted);
+  max-width: 300px;
+}
+
+.rotate-skip {
+  margin-top: 4px;
+  min-height: 44px;
+  font-size: 13px;
+  color: rgba(184, 177, 217, 0.85);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@keyframes phoneTilt {
+  0%, 18% { transform: rotate(0deg); }
+  45%, 78% { transform: rotate(-90deg) scale(1.18); }
+  100% { transform: rotate(0deg); }
+}
+
+@keyframes arrowSpin {
+  0%, 18% { transform: rotate(0deg); opacity: 0.55; }
+  45%, 78% { transform: rotate(-40deg); opacity: 1; }
+  100% { transform: rotate(0deg); opacity: 0.55; }
+}
+
+@keyframes rotateFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ==================== LANDSCAPE (iPhone sideways) ==================== */
+@media (orientation: landscape) and (max-height: 540px) {
+  #title-screen {
+    padding: calc(8px + var(--safe-top)) calc(12px + env(safe-area-inset-right, 0px)) calc(8px + var(--safe-bottom)) calc(12px + env(safe-area-inset-left, 0px));
+    justify-content: center;
+  }
+
+  .title-card {
+    max-width: 900px;
+    height: 100%;
+    max-height: 100%;
+    overflow: hidden;
+    padding: 10px 14px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+    grid-template-rows: auto auto auto auto 1fr auto;
+    column-gap: 14px;
+    row-gap: 7px;
+  }
+
+  .title-card > .brand-pill { grid-column: 1; grid-row: 1; justify-self: center; padding: 3px 10px; font-size: 10px; }
+  .title-card > .title-hero { grid-column: 1; grid-row: 2; }
+  .title-card > .lifetime-bar { grid-column: 1; grid-row: 3; padding: 6px 10px; }
+  .title-card > .modes-stack { grid-column: 1; grid-row: 4 / span 2; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-content: start; }
+  .title-card > .room-picker-section { grid-column: 2; grid-row: 1 / span 5; min-height: 0; }
+  .title-card > .how-to-strip { display: none; }
+  .title-card > .title-footer { grid-column: 2; grid-row: 6; }
+
+  .hero-sprites { width: 220px; height: 74px; }
+  .hero-sprite--larry { width: 74px; height: 74px; }
+  .hero-sprite--couch { width: 62px; height: 62px; }
+  .hero-sprite--ghost { width: 56px; height: 56px; bottom: 6px; }
+  .game-title { font-size: 25px; }
+  .game-subtitle { font-size: 13px; margin-top: 1px; }
+  .lore-quote { display: none; }
+
+  .daily-banner, .endless-banner { padding: 8px 9px; gap: 3px; }
+  .daily-room-name, .endless-title { font-size: 14px; line-height: 1.15; }
+  .daily-status-note { display: none; }
+  .btn--lg { min-height: 44px; font-size: 13px; padding: 8px 8px; }
+  .daily-badge, .endless-badge { font-size: 9.5px; padding: 2px 7px; }
+  .streak-pill, .endless-best-pill { font-size: 10px; padding: 2px 7px; }
+
+  .room-picker-section { height: 100%; }
+  .room-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .room-card { min-height: 0; padding: 8px 10px 7px; gap: 2px; }
+  .room-card__name { font-size: 13px; }
+  .section-header h2 { font-size: 14px; }
+
+  /* Gameplay: room left, glass sidebar right */
+  #game-screen.screen--active { flex-direction: row; }
+
+  .stage-viewport {
+    order: 1;
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+    height: 100%;
+  }
+
+  .hud {
+    order: 2;
+    width: clamp(196px, 25%, 236px);
+    height: 100%;
+    flex-shrink: 0;
+    border-radius: 18px 0 0 18px;
+    border-top: 1px solid var(--glass-border);
+    border-right: none;
+    padding: calc(8px + var(--safe-top)) calc(8px + env(safe-area-inset-right, 0px)) calc(8px + var(--safe-bottom)) 8px;
+    gap: 8px;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  .hud-top { flex-wrap: wrap; gap: 6px; }
+  .hud-top .hud-room { order: 3; flex-basis: 100%; }
+  .hud-room__title-row { flex-wrap: wrap; }
+  .hud-room__name { white-space: normal; font-size: 14px; line-height: 1.15; }
+  .hud-stats { gap: 4px; }
+  .stat-chip { font-size: 11px; padding: 2px 7px; }
+
+  .hud-bottom { flex-direction: column; align-items: stretch; gap: 8px; }
+  .larry-hud { flex-direction: row; align-items: center; }
+  .hud-larry-img { width: 52px; height: 52px; }
+  .slot-label { width: auto; min-width: 0; font-size: 9px; }
+  .slot-row { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .slots-group { gap: 6px; flex-direction: row; flex-wrap: wrap; }
+  .btn-hint { width: 100%; min-height: 46px; }
+
+  .finish-bar {
+    position: absolute;
+    left: 10px;
+    bottom: calc(10px + var(--safe-bottom));
+    right: calc(clamp(196px, 25%, 236px) + 10px);
+    border-radius: 14px;
+    border: 1px solid rgba(74, 245, 184, 0.45);
+    padding: 8px 12px;
+  }
+
+  .stage-controls { bottom: 10px; }
+  .pan-hint { bottom: 12px; }
+
+  /* Results: fits inside 428px height */
+  .modal { padding: 8px 14px; }
+  .result-card {
+    max-width: 760px;
+    max-height: calc(100dvh - 16px);
+    padding: 12px 14px 10px;
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    grid-template-rows: auto auto 1fr auto auto;
+    column-gap: 14px;
+    row-gap: 8px;
+    overflow-y: auto;
+  }
+  .result-card > .result-header { grid-column: 1; grid-row: 1; }
+  .result-card > .result-counter-pill { grid-column: 1; grid-row: 2; padding: 6px 10px; font-size: 13.5px; }
+  .result-card > .score-breakdown { grid-column: 1; grid-row: 3; align-content: start; }
+  .result-card > .share-preview { grid-column: 2; grid-row: 1 / span 3; font-size: 11.5px; align-self: stretch; }
+  .result-card > .result-actions { grid-column: 1; grid-row: 4; }
+  .result-card > .result-nav { grid-column: 2; grid-row: 4; }
+  .result-card > .result-home-link { grid-column: 1 / span 2; grid-row: 5; justify-self: center; margin-top: 0; }
+  .result-narrator { width: 58px; height: 58px; }
+  .result-verdict { font-size: 19px; }
+  .result-card .btn { min-height: 42px; padding: 8px 10px; font-size: 14px; }
+}
+
+/* Desktop: wide landscape desktops get the same roomy sidebar gameplay */
+@media (orientation: landscape) and (min-width: 1024px) and (min-height: 541px) {
+  #game-screen.screen--active { flex-direction: row; }
+  .stage-viewport { order: 1; flex: 1 1 auto; width: auto; min-width: 0; height: 100%; }
+  .hud {
+    order: 2;
+    width: clamp(220px, 22%, 280px);
+    height: 100%;
+    flex-shrink: 0;
+    border-radius: 18px 0 0 18px;
+    padding: 14px;
+    gap: 14px;
+  }
+  .hud-top { flex-wrap: wrap; }
+  .hud-top .hud-room { order: 3; flex-basis: 100%; }
+  .hud-bottom { flex-direction: column; align-items: stretch; gap: 12px; }
+  .btn-hint { width: 100%; }
 }

@@ -1186,3 +1186,48 @@ window.addEventListener("resize", () => {
 
 setupStageGestures();
 renderTitleScreen();
+
+// ==================== DOUBLE-TAP / PINCH ZOOM GUARD (iPhone Safari) ====================
+// Blocks browser page zoom from pinch gestures and double-taps WITHOUT delaying or
+// swallowing normal taps, so rapid prop tapping stays crisp.
+(function setupZoomGuards() {
+  const blockGesture = (e) => { e.preventDefault(); };
+  document.addEventListener("gesturestart", blockGesture, { passive: false });
+  document.addEventListener("gesturechange", blockGesture, { passive: false });
+  document.addEventListener("gestureend", blockGesture, { passive: false });
+  document.addEventListener("dblclick", blockGesture, { passive: false });
+
+})();
+
+// ==================== FLIP SIDEWAYS INTRO (mobile portrait) ====================
+const rotateIntroEl = document.getElementById("rotate-intro");
+const btnRotatePortrait = document.getElementById("btn-rotate-portrait");
+let portraitAllowed = false;
+try { portraitAllowed = sessionStorage.getItem("lll_portrait_ok") === "1"; } catch (_) {}
+
+function isMobilePortrait() {
+  return window.innerHeight > window.innerWidth && window.innerWidth <= 900;
+}
+
+function syncRotateIntro() {
+  const show = isMobilePortrait() && !portraitAllowed;
+  rotateIntroEl.classList.toggle("hidden", !show);
+}
+
+btnRotatePortrait.addEventListener("click", () => {
+  portraitAllowed = true;
+  try { sessionStorage.setItem("lll_portrait_ok", "1"); } catch (_) {}
+  syncRotateIntro();
+});
+
+const landscapeMq = window.matchMedia("(orientation: landscape)");
+if (landscapeMq.addEventListener) landscapeMq.addEventListener("change", syncRotateIntro);
+else if (landscapeMq.addListener) landscapeMq.addListener(syncRotateIntro);
+window.addEventListener("orientationchange", () => setTimeout(syncRotateIntro, 60));
+window.addEventListener("resize", () => {
+  syncRotateIntro();
+  if (gameScreen.classList.contains("screen--active")) {
+    requestAnimationFrame(() => fitCameraToViewport());
+  }
+});
+syncRotateIntro();

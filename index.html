@@ -161,7 +161,7 @@
       </header>
 
       <!-- Room viewport (pan & pinch-zoomable) -->
-      <main id="stage-viewport" class="stage-viewport" aria-label="Interactive cluttered room">
+      <main id="stage-viewport" class="stage-viewport room-stage" aria-label="Interactive cluttered room">
         <div id="stage-world" class="stage-world">
           <div id="room-backdrop" class="room-backdrop"></div>
           <div id="room-cameos" class="room-cameos"></div>
@@ -247,6 +247,30 @@
       </div>
     </div>
   </div>
+
+
+    <!-- ==================== FLIP SIDEWAYS INTRO (mobile portrait) ==================== -->
+    <div id="rotate-intro" class="rotate-intro hidden" role="dialog" aria-modal="true" aria-labelledby="rotate-title">
+      <div class="rotate-card glass-panel">
+        <div class="brand-pill"><span class="brand-dot"></span><span>STONED CHICLETS · BLOCK 420</span></div>
+        <div class="rotate-stage" aria-hidden="true">
+          <div class="rotate-phone">
+            <div class="rotate-phone__screen">
+              <span class="rotate-phone__couch"></span>
+              <span class="rotate-phone__cushion rotate-phone__cushion--a"></span>
+              <span class="rotate-phone__cushion rotate-phone__cushion--b"></span>
+              <span class="rotate-phone__cushion rotate-phone__cushion--c"></span>
+            </div>
+            <span class="rotate-phone__notch"></span>
+          </div>
+          <img src="assets/lost_lighter_larry.webp" alt="" class="rotate-larry" />
+          <svg class="rotate-arrow" viewBox="0 0 80 80" width="64" height="64" fill="none" stroke="#4af5b8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M62 22 A28 28 0 1 0 66 48"/><path d="M50 20 L64 22 L62 8"/></svg>
+        </div>
+        <h2 id="rotate-title" class="rotate-title">Flip Sideways!</h2>
+        <p class="rotate-quip">"Turn sideways to see the whole couch&mdash;Larry swears there's a lighter under there!"</p>
+        <button id="btn-rotate-portrait" class="link-btn rotate-skip" type="button">Play Portrait Anyway</button>
+      </div>
+    </div>
 
   <script type="module" src="js/game.js"></script>
 </body>
