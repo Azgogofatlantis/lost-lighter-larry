@@ -231,7 +231,8 @@ function renderTitleScreen() {
       best ? '  <span class="room-card__best">' + best.toLocaleString() + ' pts</span>' : '',
       '</div>',
       '<div class="room-card__name">' + room.name + '</div>',
-      '<div class="room-card__crew">' + room.crew + '</div>'
+      '<div class="room-card__crew">' + room.crew + '</div>',
+      '<span class="room-card__play" aria-hidden="true"><svg viewBox="0 0 24 24" width="10" height="10"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>Play</span>'
     ].join("");
     btn.addEventListener("click", () => {
       sound.unlock();
